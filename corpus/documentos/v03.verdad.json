@@ -1,0 +1,60 @@
+{
+  "document_id": "v03",
+  "spans": [
+    {
+      "start": 67,
+      "end": 88,
+      "type": "LOCALIDAD"
+    },
+    {
+      "start": 91,
+      "end": 106,
+      "type": "LOCALIDAD"
+    },
+    {
+      "start": 132,
+      "end": 142,
+      "type": "FECHA"
+    },
+    {
+      "start": 291,
+      "end": 314,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 319,
+      "end": 326,
+      "type": "EDAD"
+    },
+    {
+      "start": 557,
+      "end": 583,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 731,
+      "end": 742,
+      "type": "CONTACTO"
+    },
+    {
+      "start": 1017,
+      "end": 1025,
+      "type": "CENTRO"
+    },
+    {
+      "start": 1045,
+      "end": 1073,
+      "type": "PROFESION"
+    },
+    {
+      "start": 1257,
+      "end": 1269,
+      "type": "FECHA"
+    },
+    {
+      "start": 1559,
+      "end": 1566,
+      "type": "ID"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+Retomo con la persona atendida la conversación sobre la mudanza de {LOCALIDAD} a {LOCALIDAD}. El cambio se produjo el {FECHA}. Aunque la vivienda nueva le resulta cómoda, echa de menos la facilidad con la que antes encontraba compañía o decidía qué hacer al salir de casa.
+
+{NOMBRE}, de {EDAD}, describe un fin de semana entero dedicado a ordenar cajas. Había pensado salir a caminar, pero fue aplazándolo hasta que terminó el día. Le pregunto qué otras cosas ha dejado pendientes desde el traslado. Menciona las llamadas a {NOMBRE} y la búsqueda de alguna actividad que no esté relacionada con las obligaciones domésticas. Antes de continuar, actualizo el teléfono de contacto a {CONTACTO}, ya que había solicitado cambiarlo.
+
+Mi impresión durante la entrevista es que está esperando a sentirse completamente instalada en la vivienda antes de empezar a disfrutar del entorno. Exploramos esta idea sin cuestionar la importancia de organizar la casa. Refiere que en {CENTRO}, donde ejerce como {PROFESION}, las conversaciones con otras personas le resultan agradables, aunque todavía no ha encontrado una ocasión para compartir tiempo fuera del trabajo.
+
+Acuerdo de seguimiento: antes del {FECHA} reservará un rato para conocer algún espacio del barrio que le interese. No tendrá que terminar primero las tareas de la vivienda. En la próxima visita quiero revisar cómo se sintió al salir y si esa experiencia le ayuda a recuperar una rutina propia. Registro la propuesta en la historia {ID}.

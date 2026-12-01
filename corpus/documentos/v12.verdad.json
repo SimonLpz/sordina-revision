@@ -1,0 +1,45 @@
+{
+  "document_id": "v12",
+  "spans": [
+    {
+      "start": 146,
+      "end": 162,
+      "type": "FECHA"
+    },
+    {
+      "start": 193,
+      "end": 211,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 287,
+      "end": 309,
+      "type": "CENTRO"
+    },
+    {
+      "start": 330,
+      "end": 339,
+      "type": "PROFESION"
+    },
+    {
+      "start": 640,
+      "end": 660,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 971,
+      "end": 988,
+      "type": "LOCALIDAD"
+    },
+    {
+      "start": 1629,
+      "end": 1639,
+      "type": "FECHA"
+    },
+    {
+      "start": 1661,
+      "end": 1668,
+      "type": "ID"
+    }
+  ]
+}

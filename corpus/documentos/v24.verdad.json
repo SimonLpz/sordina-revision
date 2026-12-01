@@ -1,0 +1,45 @@
+{
+  "document_id": "v24",
+  "spans": [
+    {
+      "start": 166,
+      "end": 187,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 199,
+      "end": 204,
+      "type": "FECHA"
+    },
+    {
+      "start": 235,
+      "end": 261,
+      "type": "CENTRO"
+    },
+    {
+      "start": 334,
+      "end": 341,
+      "type": "PROFESION"
+    },
+    {
+      "start": 684,
+      "end": 706,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 1068,
+      "end": 1075,
+      "type": "EDAD"
+    },
+    {
+      "start": 1223,
+      "end": 1235,
+      "type": "FECHA"
+    },
+    {
+      "start": 1465,
+      "end": 1472,
+      "type": "ID"
+    }
+  ]
+}
