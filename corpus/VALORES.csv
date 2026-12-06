@@ -1,0 +1,81 @@
+﻿HOMBRES;MUJERES;APELLIDOS;EDAD;FECHA;LOCALIDAD;CENTROS;PROFESION;CONTACTO;ID
+Antonio;María Carmen;García;18 años;21 de noviembre;Alcalá de Henares;Hospital Sierra de Ámbar;auxiliar de enfermería;+34 329 893 557;NHC2037
+Manuel;María;Rodríguez;19 años;3 de enero;Alcobendas;Hospital Universitario Valle Sereno;electricista;+34 362 184 093;NHC7912
+José;Carmen;González;20 años;24 de junio;Vallecas;Hospital Monte de Azahar;docente;+34 301 271 635;NHC7885
+Francisco;Ana María;Fernández;21 años;26 de junio;Tres Cantos;Hospital Nuestra Señora del Alba;fisioterapeuta;+34 354 777 623;NHC3167
+David;Laura;López;22 años;7 de marzo;Torrejón de Ardoz;Hospital Santa Aurelia;recepcionista;+34 319 650 495;NHC9206
+Juan;María Pilar;Martínez;23 años;3 de julio;Algete;Hospital Ribera del Olmo;periodista;+34 390 591 059;NHC4141
+Javier;María Dolores;Sánchez;24 años;9 de enero;Alpedrete;Hospital General Puerta del Brezo;transportista;+34 461 631 372;NHC6486
+Daniel;Isabel;Pérez;25 años;30 de diciembre;Aranjuez;Hospital San Eladio;vigilante de seguridad;+34 322 177 625;NHC9220
+José Antonio;Josefa;Gómez;26 años;28 de septiembre;Navacerrada;Hospital Mirador del Robledal;agente comercial;+34 473 984 269;NHC1172
+Francisco Javier;María Teresa;Martín;27 años;22 de agosto;Navalafuente;Hospital Comarcal Vega Clara;analista de datos;+34 447 829 793;NHC5433
+José Luis;Ana;Jiménez;28 años;8 de febrero;Torrelodones;Centro de Salud Prado Celeste;especialista de marketing;+34 316 093 002;NHC0347
+Carlos;Marta;Hernández;29 años;12 de marzo;Torrelaguna;Centro de Salud Los Almendros del Este;conserje;+34 300 879 310;NHC0223
+Alejandro;Cristina;Ruiz;30 años;7 de julio;Villalbilla;Centro de Salud Fuente Serena;taxista;461 736 032;NHC3467
+Jesús;María Ángeles;Díaz;31 años;24 de diciembre;Zarzalejo;Centro de Salud Miraviento;logopeda;367 226 986;NHC5829
+Miguel;Lucía;Moreno;32 años;02/10;Serna del Monte;Centro de Salud Las Acacias del Sur;terapeuta;397 628 635;NHC7534
+José Manuel;María Isabel;Muñoz;33 años;05/11;Serranillos del Valle;Centro de Salud Arroyo Dorado;higienista dental;438 947 221;NHC2625
+Miguel Ángel;María José;Álvarez;34 años;25/05;Pinto;Centro de Salud Valdelirio;profesional de la hostelería;479 301 151;NHC2304
+Rafael;Francisca;Romero;35 años;02/01;Valdemoro;Centro de Salud Puerta del Castañar;responsable de RRHH;345 448 711;NHC4773
+Pablo;Antonia;Gutiérrez;36 años;27/03;Parla;Centro de Salud Colina Verde;agente inmobiliaria;346 917 668;NHC7570
+Pedro;Dolores;Alonso;37 años;21/04;Las Rozas de Madrid;Centro de Salud Vega del Fresno;personal de limpieza;357 346 463;NHC2226
+Ángel;Paula;Torres;38 años;19/01;Montejo de la Sierra;Colegio Horizonte Azul;auxiliar administrativo;388 772 621;NHC0687
+Sergio;Sara;Navarro;39 años;03/10;Majadahonda;Colegio Valle de los Tilos;tecnica de mantenimiento;456 958 053;NHC7945
+Fernando;Elena;Domínguez;40 años;23/01;Leganes;Colegio Santa Elvira del Monte;ingeniera de telecomunicaciones;450 227 995;NHC1630
+José María;María Luisa;Ramírez;41 años;13/08;Loeches;Colegio Bosque de Cristal;dependiente;429 359 595;NHC9097
+Jorge;Raquel;Ramos;42 años;18/05;Lozoya;Colegio Senderos del Alba;diseñadora gráfica;luna.azul92@gmail.sdn.invalid;NHC5907
+Luis;Rosa María;Vázquez;43 años;22/03;Fuente el Saz de Jarama;Colegio Monteverde del Sur;programadora;cielo_18@hotmail.sdn.invalid;NHC7323
+Alberto;Manuela;Gil;44 años;16/06;Paracuellos de Jarama;Colegio Puerta del Solano;arquitecta;montana47@gmail.sdn.invalid;NHC9272
+Álvaro;María Jesús;Serrano;45 años;24/09;Fuenlabrada;Colegio Jardines de Ámbar;enfermera;viajero.86@hotmail.sdn.invalid;NHC9107
+Juan Carlos;Pilar;Morales;46 años;15 de marzo;Coslada;Colegio Mirador de las Encinas;mecanica;oceano123@gmail.sdn.invalid;NHC3121
+Adrián;Concepción;Molina;47 años;11 de septiembre;Colmenar Viejo;Colegio Nuevo Amanecer del Valle;carpintera;luzverde_21@hotmail.sdn.invalid;NHC5648
+Diego;Mercedes;Suárez;48 años;24 de agosto;Cobeña;Velmora;fontanera;horizonte78@gmail.sdn.invalid;NHC6432
+Juan José;Julia;Castro;49 años;2 de octubre;Chinchón;Nexalvia;cocinera;nube.blanca@hotmail.sdn.invalid;NHC6202
+Raúl;Beatriz;Blanco;50 años;15 de septiembre;Ciempozuelos;Arventis;repartidora;sol_95@gmail.sdn.invalid;NHC3888
+Iván;Alba;Delgado;51 años;8 de noviembre;Carabaña;Lumarex;operaria de almacén;bosque404@hotmail.sdn.invalid;NHC3872
+Rubén;Silvia;Ortega;52 años;4 de abril;Arroyomolinos;Novaltria;veterinaria;estrella.82@gmail.sdn.invalid;NHC5221
+Juan Antonio;Nuria;Ortiz;53 años;1 de junio;Arganda del rey;Brelvanta;farmaceutica;marabierto17@hotmail.sdn.invalid;NHC7634
+Óscar;Irene;Marín;54 años;5 de febrero;Ajalvir;Orvélida;contable;acuario_56@gmail.sdn.invalid;NHC2755
+Enrique;Patricia;Rubio;55 años;26 de septiembre;Daganzo;Tervalia;asesora financiera;brisa200@hotmail.sdn.invalid;NHC8647
+Ramón;Rosario;Medina;56 años;11 de octubre;Guadalix de la Sierra;Almérika;fotógrafa;pixel.307@gmail.sdn.invalid;NHC0839
+Andrés;Juana;Núñez;57 años;12 de septiembre;Griñón;Virelta;tecnica de laboratorio;sendero_91@hotmail.sdn.invalid;NHC4539
+;;Castillo;;;;;;;
+;;Cortés;;;;;;;
+;;Sanz;;;;;;;
+;;Iglesias;;;;;;;
+;;Santos;;;;;;;
+;;Garrido;;;;;;;
+;;Guerrero;;;;;;;
+;;Lozano;;;;;;;
+;;Flores;;;;;;;
+;;Cruz;;;;;;;
+;;Herrera;;;;;;;
+;;Cano;;;;;;;
+;;Méndez;;;;;;;
+;;Peña;;;;;;;
+;;León;;;;;;;
+;;Prieto;;;;;;;
+;;Cabrera;;;;;;;
+;;Márquez;;;;;;;
+;;Reyes;;;;;;;
+;;Gallego;;;;;;;
+;;Campos;;;;;;;
+;;Vidal;;;;;;;
+;;Calvo;;;;;;;
+;;Vega;;;;;;;
+;;Fuentes;;;;;;;
+;;Aguilar;;;;;;;
+;;Vargas;;;;;;;
+;;Carrasco;;;;;;;
+;;Caballero;;;;;;;
+;;Nieto;;;;;;;
+;;Díez;;;;;;;
+;;Rojas;;;;;;;
+;;Santana;;;;;;;
+;;Giménez;;;;;;;
+;;Benítez;;;;;;;
+;;Arias;;;;;;;
+;;Hidalgo;;;;;;;
+;;Montero;;;;;;;
+;;Santiago;;;;;;;
+;;Pascual;;;;;;;
