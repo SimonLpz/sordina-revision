@@ -1,18 +1,17 @@
+import csv
 import json
 import random
 import re
 from pathlib import Path
 
-from openpyxl import load_workbook
-
 
 BASE = Path(__file__).resolve().parent
-EXCEL = BASE / "VALORES.xlsx"
+CSV = BASE / "VALORES.csv"
 PLANTILLAS = BASE / "plantillas"
 DOCUMENTOS = BASE / "documentos"
 SEMILLA = 42
 
-# Correspondencia entre marcadores y columnas del Excel.
+# Correspondencia entre marcadores y columnas del CSV.
 COLUMNAS = {
     "EDAD": "EDAD",
     "FECHA": "FECHA",
@@ -57,33 +56,33 @@ PROFESIONES_GENERO = {
 }
 
 
-def cargar_valores():
-    libro = load_workbook(EXCEL, data_only=True, read_only=True)
-    hoja = libro.active
-    filas = hoja.iter_rows(values_only=True)
-    cabeceras = next(filas)
-    valores = {str(c).strip(): [] for c in cabeceras if c is not None}
 
-    for fila in filas:
-        for cabecera, celda in zip(cabeceras, fila):
-            if cabecera is not None and celda is not None:
-                texto = str(celda).strip()
+def cargar_valores():
+    with open(CSV, encoding="utf-8-sig", newline="") as archivo:
+        lector = csv.DictReader(archivo, delimiter=";")
+        valores = {columna: [] for columna in lector.fieldnames}
+
+        for fila in lector:
+            for columna in valores:
+                texto = fila[columna].strip()
                 if texto:
-                    valores[str(cabecera).strip()].append(texto)
-    libro.close()
+                    valores[columna].append(texto)
 
     necesarias = ["HOMBRES", "MUJERES", "APELLIDOS"] + list(COLUMNAS.values())
     for columna in necesarias:
         if not valores.get(columna):
             raise ValueError(f"La columna {columna} no existe o está vacía.")
-    # Se ordenan los centros en función de como están separados en el Excel
+
+    # Se ordenan los centros según su distribución en el CSV.
     centros = valores["CENTROS"]
     if len(centros) != 40:
         raise ValueError("Se esperaban 40 centros, en cuatro grupos de 10.")
+
     valores["hospital"] = centros[0:10]
     valores["salud"] = centros[10:20]
     valores["colegio"] = centros[20:30]
     valores["empresa"] = centros[30:40]
+
     return valores
 
 # Adapta el genero de la profesión en función de en que columna se haya cogido el nombre
@@ -129,7 +128,7 @@ def elegir_valor(tipo, valores, ids_disponibles, genero):
     if tipo == "ID":
         # Cada historia recibe un identificador distinto.
         if not ids_disponibles:
-            raise ValueError("No hay suficientes identificadores distintos en el Excel.")
+            raise ValueError("No hay suficientes identificadores distintos en el CSV.")
         return ids_disponibles.pop()
 
     return random.choice(valores[COLUMNAS[tipo]])
