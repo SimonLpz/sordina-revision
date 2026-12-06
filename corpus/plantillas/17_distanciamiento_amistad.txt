@@ -1,0 +1,17 @@
+ENTREVISTA DE SEGUIMIENTO
+
+Se recogen las ideas principales de la conversación, reformuladas para el registro clínico.
+
+Psicóloga: ¿Qué te ha traído hoy a consulta?
+Paciente ({NOMBRE}): Desde que hablé con {NOMBRE} el {FECHA}, tengo la impresión de que nuestra amistad ha cambiado. Antes compartíamos muchas actividades y ahora cada encuentro parece depender de que yo tome la iniciativa.
+
+Psicóloga: ¿En qué momentos notas más ese cambio?
+Paciente: Sobre todo al terminar la semana. Trabajo como {PROFESION} y durante la jornada tengo ocupaciones suficientes. Cuando vuelvo a casa, en {LOCALIDAD}, me sorprendo esperando una respuesta o revisando conversaciones anteriores para entender qué pasó.
+
+Psicóloga: ¿Qué explicaciones has considerado?
+Paciente: A veces pienso que la otra persona ha perdido el interés. Otras veces recuerdo que los horarios han cambiado y que quizá simplemente tenemos menos ocasiones de coincidir. Me cuesta sostener esa segunda explicación cuando pasan varios días sin noticias.
+
+Psicóloga: ¿Qué te gustaría hacer de una manera diferente?
+Paciente: Quiero poder proponer un encuentro sin sentir que la respuesta determina el valor de toda la relación. También quiero retomar actividades que no dependan de esa amistad. Recuerdo una conversación con {NOMBRE} en la que surgieron varias ideas.
+
+Cierre de la entrevista. Con {EDAD}, identifica varias relaciones que desea cuidar. Se acuerda preparar una invitación concreta y reservar tiempo para una actividad propia, independientemente de la respuesta recibida. Historia {ID}. El teléfono registrado para gestiones de consulta es {CONTACTO} y confirma como correo electrónico {CONTACTO}.

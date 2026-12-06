@@ -1,0 +1,11 @@
+SITUACIÓN, RESPUESTA Y ALTERNATIVA
+
+Situación. Una actividad de ocio prevista para el {FECHA} en {LOCALIDAD} tuvo que cancelarse. {NOMBRE} había reservado tiempo para ella y dejó de interesarse por otras posibilidades cuando recibió el aviso. Más tarde discutió con {NOMBRE}, que proponía aprovechar la tarde de otra manera.
+
+Pensamiento predominante. Consideró que, al cambiar el plan, todo el tiempo empleado en organizarlo había sido inútil. Le costó distinguir la decepción inicial de la valoración que hizo después sobre el resto del día. Durante la sesión identifica situaciones parecidas en las que espera recuperar exactamente lo que había imaginado.
+
+Respuesta habitual. Permanece pendiente del cambio, consulta mensajes y rechaza propuestas alternativas sin valorar su contenido. El malestar se prolonga y termina afectando a conversaciones que inicialmente no tenían relación con la cancelación. Este patrón también aparece cuando cambia la organización de una tarea en {CENTRO}, donde trabaja como {PROFESION}.
+
+Hipótesis de trabajo. La dificultad no parece limitarse al cambio concreto, sino a la necesidad de encontrar una alternativa que compense de inmediato lo perdido. Se ensaya reconocer primero la decepción y después elegir entre las opciones realmente disponibles, sin exigir que ninguna reproduzca el plan inicial.
+
+Seguimiento. La persona atendida tiene {EDAD} y facilita el teléfono {CONTACTO} para cuestiones de agenda. Se propone registrar otro cambio cotidiano, la respuesta inicial y el momento en que logra dedicar la atención a una actividad diferente. Se valorará el proceso, no si termina disfrutando tanto como esperaba. Para localizar esta nota se emplea la referencia {ID}.

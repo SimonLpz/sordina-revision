@@ -1,0 +1,11 @@
+REGISTRO FUNCIONAL: DESPLAZAMIENTOS
+
+Situación elegida. En el trayecto entre {LOCALIDAD} y su lugar de trabajo, {CENTRO}, se encuentra una incorporación que genera especial inquietud. Desde el {FECHA}, {NOMBRE} prefiere utilizar otra ruta aunque suponga un recorrido más largo. El malestar empieza antes de salir de casa y disminuye cuando termina el desplazamiento.
+
+Respuesta anticipatoria. Aparecen imágenes de posibles equivocaciones y pensamientos sobre la dificultad de reaccionar si cambia el tráfico. Durante la sesión distingue entre las precauciones necesarias para conducir y la búsqueda de una certeza absoluta antes de iniciar la marcha.
+
+Conducta observable. Consulta repetidamente el recorrido, solicita compañía y modifica los planes cuando no dispone de tiempo adicional. En una conversación con {NOMBRE} y {NOMBRE} surgió la posibilidad de dejar de conducir por completo. Reconoce que esa decisión limitaría actividades que le interesa conservar.
+
+Consecuencia. Evitar la incorporación reduce el malestar a corto plazo, pero aumenta la sensación de dificultad cuando vuelve a plantearse el trayecto. Se acuerda identificar recorridos conocidos que pueda realizar en condiciones seguras, respetando siempre las normas de circulación y sin forzar situaciones que superen su capacidad.
+
+Registro de seguimiento. Con {EDAD}, desempeña su actividad como {PROFESION}. El contacto para comunicaciones administrativas se realiza por correo electrónico, en {CONTACTO}. La historia corresponde a {ID}. Antes de la próxima consulta anotará las anticipaciones que aparecen al planificar un desplazamiento y cómo influyen en la elección del recorrido.

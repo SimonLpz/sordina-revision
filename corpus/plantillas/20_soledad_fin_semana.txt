@@ -1,0 +1,17 @@
+ENTREVISTA CENTRADA EN LA VIDA COTIDIANA
+
+Psicóloga: ¿Cuándo aparece con más frecuencia la sensación de soledad?
+Paciente ({NOMBRE}): Los fines de semana. Entre semana tengo una rutina clara y hablo con distintas personas en mi actividad como {PROFESION}. Cuando llega el descanso, puedo pasar bastante tiempo esperando que surja algún plan.
+
+Psicóloga: ¿Puedes recordar una ocasión reciente?
+Paciente: El {FECHA} tenía pensado salir por {LOCALIDAD}, pero finalmente no hice nada. Había escrito a {NOMBRE} y no recibí respuesta hasta más tarde. Me quedé pendiente del teléfono y fui descartando las actividades que podría haber realizado por mi cuenta.
+
+Psicóloga: ¿Qué significa para ti hacer algo sin compañía?
+Paciente: Hay actividades que disfruto sin nadie más, pero cuando estoy esperando un plan me parece que empezar otra cosa equivale a renunciar a la posibilidad de ver a alguien.
+
+Psicóloga: ¿Qué alternativas tienes a tu alcance?
+Paciente: Cerca de casa hay actividades que me interesan. También conocí a gente en una actividad formativa organizada en {CENTRO}. Podría retomar ese contacto sin esperar a tener una invitación.
+
+Resumen del encuentro. Se diferencia el deseo legítimo de compañía de la espera pasiva que acaba ocupando todo el tiempo disponible. Se propone preparar una actividad autónoma y una iniciativa de contacto para el próximo fin de semana, sin evaluar el resultado únicamente por el número de encuentros.
+
+La persona atendida tiene {EDAD}. Su referencia clínica es {ID}. Confirma la dirección de correo electrónico {CONTACTO} para cuestiones de agenda.
