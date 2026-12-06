@@ -30,7 +30,32 @@ CENTROS_PLANTILLA = {
     8: ["trabajo", "trabajo"], 9: ["colegio"],
     10: ["hospital", "salud"], 11: ["trabajo"],
     12: ["trabajo", "colegio"],
+    13: ["trabajo"], 14: ["trabajo"], 15: ["trabajo"], 16: ["trabajo"],
+    17: [], 18: ["trabajo"], 19: ["trabajo"], 20: ["colegio"],
+    21: [], 22: ["trabajo"], 23: ["trabajo", "trabajo"], 24: [],
+    25: ["trabajo"], 26: [],
 }
+
+# Tipo de contacto según su orden de aparición en cada plantilla.
+# "cualquiera" permite tanto teléfonos como correos electrónicos.
+CONTACTOS_PLANTILLA = {
+    1: ["cualquiera"], 2: ["cualquiera"], 3: ["cualquiera"], 4: ["cualquiera"],
+    5: [], 6: ["telefono"], 7: [], 8: ["cualquiera"],
+    9: [], 10: ["telefono"], 11: [], 12: ["cualquiera"],
+    13: ["telefono"], 14: ["correo"], 15: ["telefono"],
+    16: ["correo", "telefono"], 17: ["telefono", "correo"],
+    18: ["correo"], 19: ["telefono"], 20: ["correo"],
+    21: ["correo"], 22: ["telefono"], 23: ["correo"],
+    24: ["telefono", "correo"],
+    25: ["correo"], 26: ["telefono"],
+}
+
+# Profesiones del CSV que permiten trabajar a distancia con un ordenador.
+PROFESIONES_TELETRABAJO = [
+    "analista de datos", "especialista de marketing", "responsable de RRHH",
+    "ingeniera de telecomunicaciones", "diseñadora gráfica", "programadora",
+    "contable", "asesora financiera",
+]
 
 # Concordancia del género del trabajo dependiendo de nombre utilizado
 PROFESIONES_GENERO = {
@@ -41,6 +66,7 @@ PROFESIONES_GENERO = {
     "diseñadora gráfica": ("diseñador gráfico", "diseñadora gráfica"),
     "programadora": ("programador", "programadora"),
     "arquitecta": ("arquitecto", "arquitecta"),
+    "dependiente": ("dependiente", "dependienta"),
     "enfermera": ("enfermero", "enfermera"),
     "mecanica": ("mecánico", "mecánica"),
     "carpintera": ("carpintero", "carpintera"),
@@ -56,15 +82,13 @@ PROFESIONES_GENERO = {
 }
 
 
-
 def cargar_valores():
     with open(CSV, encoding="utf-8-sig", newline="") as archivo:
         lector = csv.DictReader(archivo, delimiter=";")
         valores = {columna: [] for columna in lector.fieldnames}
-
         for fila in lector:
             for columna in valores:
-                texto = fila[columna].strip()
+                texto = (fila[columna] or "").strip()
                 if texto:
                     valores[columna].append(texto)
 
@@ -72,26 +96,28 @@ def cargar_valores():
     for columna in necesarias:
         if not valores.get(columna):
             raise ValueError(f"La columna {columna} no existe o está vacía.")
-
-    # Se ordenan los centros según su distribución en el CSV.
+    # Se ordenan los centros en función de como están separados en el CSV
     centros = valores["CENTROS"]
     if len(centros) != 40:
         raise ValueError("Se esperaban 40 centros, en cuatro grupos de 10.")
-
     valores["hospital"] = centros[0:10]
     valores["salud"] = centros[10:20]
     valores["colegio"] = centros[20:30]
     valores["empresa"] = centros[30:40]
-
+    # Separamos contactos usando @, sin depender de su posición en el CSV.
+    valores["correo"] = [c for c in valores["CONTACTO"] if "@" in c]
+    valores["telefono"] = [c for c in valores["CONTACTO"] if "@" not in c]
+    if not valores["correo"] or not valores["telefono"]:
+        raise ValueError("El CSV debe contener teléfonos y correos electrónicos.")
     return valores
 
-# Adapta el genero de la profesión en función de en que columna se haya cogido el nombre
+# Adapta el género de la profesión al género de la persona atendida.
 def adaptar_profesion(profesion, genero):
     profesion = profesion.lower()
     masculino, femenino = PROFESIONES_GENERO.get(profesion, (profesion, profesion))
     return masculino if genero == "HOMBRES" else femenino
 
-# Selección del tipo de centro en función al trabajo de l apersona
+# Selección del tipo de centro en función del trabajo de la persona.
 def centro_de_trabajo(profesion):
     if profesion == "docente":
         return "colegio"
@@ -103,7 +129,7 @@ def centro_de_trabajo(profesion):
         return "salud"
     return "empresa"
 
-# Añade un articulo o no en función de si el centro lo necesita
+# Añade un artículo en función de si el centro lo necesita.
 def añadir_articulo(texto, categoria):
     if categoria == "empresa":
         return texto
@@ -118,7 +144,7 @@ def añadir_articulo(texto, categoria):
         return texto[:-2] + "al "
     return texto + "el "
 
-# Selección del valores
+# Selección de valores.
 def elegir_valor(tipo, valores, ids_disponibles, genero):
     if tipo == "NOMBRE":
         nombre = random.choice(valores[genero])
@@ -145,13 +171,26 @@ def generar_documento(plantilla, valores, ids_disponibles, numero_plantilla):
     nombre_paciente = 2 if numero_plantilla == 11 else 1
     numero_nombre = 0
     numero_centro = 0
-    profesion = adaptar_profesion(random.choice(valores["PROFESION"]), genero)
-    categoria_trabajo = centro_de_trabajo(profesion)
+    # La plantilla 23 no tiene {PROFESION}, pero el trabajo interno
+    # se elige entre profesiones que permiten teletrabajar.
+    profesiones = valores["PROFESION"]
+    if numero_plantilla == 23:
+        profesiones = [p for p in profesiones if p in PROFESIONES_TELETRABAJO]
+        if not profesiones:
+            raise ValueError("No hay profesiones compatibles con el teletrabajo en el CSV.")
+    profesion = adaptar_profesion(random.choice(profesiones), genero)
+    # Para el teletrabajo, ambos centros son la misma empresa.
+    categoria_trabajo = "empresa" if numero_plantilla == 23 else centro_de_trabajo(profesion)
     centro_trabajo = random.choice(valores[categoria_trabajo])
     categorias = CENTROS_PLANTILLA[numero_plantilla]
     if plantilla.count("{CENTRO}") != len(categorias):
         raise ValueError("Ha cambiado el número de centros de la plantilla. Revisa CENTROS_PLANTILLA.")
     centros_usados = []
+    localidades_usadas = []
+    numero_contacto = 0
+    contactos = CONTACTOS_PLANTILLA[numero_plantilla]
+    if plantilla.count("{CONTACTO}") != len(contactos):
+        raise ValueError("Ha cambiado el número de contactos. Revisa CONTACTOS_PLANTILLA.")
 
     for marcador in re.finditer(r"\{([^{}]+)\}", plantilla):
         tipo = marcador.group(1)
@@ -167,11 +206,23 @@ def generar_documento(plantilla, valores, ids_disponibles, numero_plantilla):
             valor = elegir_valor(tipo, valores, ids_disponibles, genero_nombre)
         elif tipo == "PROFESION":
             valor = profesion
+        elif tipo == "LOCALIDAD" and numero_plantilla in (6, 24):
+            # Origen y destino deben ser distintos en una mudanza o viaje.
+            disponibles = [l for l in valores["LOCALIDAD"] if l not in localidades_usadas]
+            valor = random.choice(disponibles)
+            localidades_usadas.append(valor)
+        elif tipo == "CONTACTO":
+            clase = contactos[numero_contacto]
+            numero_contacto += 1
+            if clase == "cualquiera":
+                valor = random.choice(valores["CONTACTO"])
+            else:
+                valor = random.choice(valores[clase])
         elif tipo == "CENTRO":
             categoria = categorias[numero_centro]
             numero_centro += 1
             if categoria == "trabajo":
-                # El mismo lugar de trabajo se reutiliza en la plantilla 8.
+                # El mismo lugar de trabajo se reutiliza en las plantillas 8 y 23.
                 valor = centro_trabajo
             else:
                 disponibles = [c for c in valores[categoria] if c != centro_trabajo and c not in centros_usados]
@@ -197,35 +248,45 @@ def main():
     random.seed(SEMILLA)
     valores = cargar_valores()
     archivos = sorted(PLANTILLAS.glob("*.txt"))
-    if len(archivos) != 12:
-        raise ValueError(f"Se esperaban 12 plantillas, pero se encontraron {len(archivos)}.")
+    if len(archivos) != 26:
+        raise ValueError(f"Se esperaban 26 plantillas, pero se encontraron {len(archivos)}.")
+    if [int(a.name.split("_")[0]) for a in archivos] != list(range(1, 27)):
+        raise ValueError("Las plantillas deben estar numeradas del 01 al 26.")
 
-    # Dos documentos por plantilla y dos adicionales por cada estilo.
-    # Los estilos corresponden a las plantillas 01-04, 05-08 y 09-12.
-    seleccion = archivos * 2
-    for inicio in (0, 4, 8):
-        seleccion += random.sample(archivos[inicio:inicio + 4], 2)
-    random.shuffle(seleccion)
+    # v01-v24: estudio, una plantilla distinta por documento.
+    # v25-v26: práctica, dos plantillas exclusivas.
+    # v27-v30: reserva, cuatro plantillas distintas del estudio reutilizadas.
+    estudio = archivos[:24]
+    practica = archivos[24:26]
+    reserva = random.sample(estudio, 4)
+
+    # Asociamos cada plantilla a la finalidad del documento que genera.
+    seleccion = [(archivo, "estudio") for archivo in estudio]
+    seleccion += [(archivo, "practica") for archivo in practica]
+    seleccion += [(archivo, "reserva") for archivo in reserva]
 
     ids_disponibles = list(dict.fromkeys(valores["ID"]))
     random.shuffle(ids_disponibles)
 
     # Validamos todos los documentos antes de escribir ningún fichero.
     resultados = []
-    for numero, archivo in enumerate(seleccion, start=1):
+    for numero, (archivo, uso) in enumerate(seleccion, start=1):
         plantilla = archivo.read_text(encoding="utf-8-sig")
         numero_plantilla = int(archivo.name.split("_")[0])
         texto, spans = generar_documento(plantilla, valores, ids_disponibles, numero_plantilla)
         document_id = f"v{numero:02d}"
 
         palabras = len(texto.split())
-        if not 200 <= palabras <= 300 or not 8 <= len(spans) <= 12:
+        # Las notas de práctica son más cortas; estudio y reserva mantienen
+        # el intervalo original de 200 a 300 palabras.
+        minimo, maximo = (120, 199) if uso == "practica" else (200, 300)
+        if not minimo <= palabras <= maximo or not 8 <= len(spans) <= 12:
             raise ValueError(
-                f"{archivo.name}: {palabras} palabras, {len(spans)} identificadores. "
+                f"{archivo.name} ({uso}): {palabras} palabras, {len(spans)} identificadores. "
                 "Revisa la plantilla."
             )
 
-        verdad = {"document_id": document_id, "spans": spans}
+        verdad = {"document_id": document_id, "uso": uso, "spans": spans}
         resultados.append((document_id, texto, verdad, archivo.name))
 
     DOCUMENTOS.mkdir(exist_ok=True)
@@ -235,9 +296,10 @@ def main():
         (DOCUMENTOS / f"{document_id}.verdad.json").write_bytes(
             (json.dumps(verdad, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         )
-        print(f"{document_id}: {nombre_plantilla} ({len(verdad['spans'])} identificadores)")
+        print(f"{document_id} [{verdad['uso']}]: {nombre_plantilla} ({len(verdad['spans'])} identificadores)")
 
     print(f"\nGenerados {len(resultados)} documentos y sus verdades de referencia.")
+    print("Estudio: v01-v24 | Práctica: v25-v26 | Reserva: v27-v30")
 
 
 if __name__ == "__main__":
