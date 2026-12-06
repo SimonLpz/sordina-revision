@@ -1,0 +1,46 @@
+{
+  "document_id": "v27",
+  "uso": "reserva",
+  "spans": [
+    {
+      "start": 46,
+      "end": 68,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 163,
+      "end": 168,
+      "type": "FECHA"
+    },
+    {
+      "start": 237,
+      "end": 258,
+      "type": "LOCALIDAD"
+    },
+    {
+      "start": 473,
+      "end": 486,
+      "type": "PROFESION"
+    },
+    {
+      "start": 613,
+      "end": 620,
+      "type": "EDAD"
+    },
+    {
+      "start": 765,
+      "end": 784,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 1513,
+      "end": 1520,
+      "type": "ID"
+    },
+    {
+      "start": 1559,
+      "end": 1583,
+      "type": "CONTACTO"
+    }
+  ]
+}

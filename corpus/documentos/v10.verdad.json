@@ -1,0 +1,56 @@
+{
+  "document_id": "v10",
+  "uso": "estudio",
+  "spans": [
+    {
+      "start": 301,
+      "end": 306,
+      "type": "FECHA"
+    },
+    {
+      "start": 313,
+      "end": 332,
+      "type": "CENTRO"
+    },
+    {
+      "start": 376,
+      "end": 394,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 482,
+      "end": 502,
+      "type": "PROFESION"
+    },
+    {
+      "start": 602,
+      "end": 623,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 751,
+      "end": 780,
+      "type": "CENTRO"
+    },
+    {
+      "start": 1212,
+      "end": 1228,
+      "type": "FECHA"
+    },
+    {
+      "start": 1252,
+      "end": 1267,
+      "type": "LOCALIDAD"
+    },
+    {
+      "start": 1745,
+      "end": 1760,
+      "type": "CONTACTO"
+    },
+    {
+      "start": 1830,
+      "end": 1837,
+      "type": "ID"
+    }
+  ]
+}

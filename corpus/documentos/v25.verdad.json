@@ -1,0 +1,46 @@
+{
+  "document_id": "v25",
+  "uso": "practica",
+  "spans": [
+    {
+      "start": 19,
+      "end": 24,
+      "type": "FECHA"
+    },
+    {
+      "start": 26,
+      "end": 46,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 51,
+      "end": 58,
+      "type": "EDAD"
+    },
+    {
+      "start": 137,
+      "end": 148,
+      "type": "LOCALIDAD"
+    },
+    {
+      "start": 164,
+      "end": 171,
+      "type": "PROFESION"
+    },
+    {
+      "start": 175,
+      "end": 183,
+      "type": "CENTRO"
+    },
+    {
+      "start": 877,
+      "end": 905,
+      "type": "CONTACTO"
+    },
+    {
+      "start": 973,
+      "end": 980,
+      "type": "ID"
+    }
+  ]
+}

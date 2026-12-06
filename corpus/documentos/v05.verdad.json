@@ -1,0 +1,51 @@
+{
+  "document_id": "v05",
+  "uso": "estudio",
+  "spans": [
+    {
+      "start": 186,
+      "end": 204,
+      "type": "PROFESION"
+    },
+    {
+      "start": 216,
+      "end": 224,
+      "type": "CENTRO"
+    },
+    {
+      "start": 293,
+      "end": 309,
+      "type": "FECHA"
+    },
+    {
+      "start": 468,
+      "end": 495,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 526,
+      "end": 545,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 567,
+      "end": 578,
+      "type": "LOCALIDAD"
+    },
+    {
+      "start": 704,
+      "end": 711,
+      "type": "EDAD"
+    },
+    {
+      "start": 1262,
+      "end": 1274,
+      "type": "FECHA"
+    },
+    {
+      "start": 1484,
+      "end": 1491,
+      "type": "ID"
+    }
+  ]
+}

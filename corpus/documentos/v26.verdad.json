@@ -1,0 +1,46 @@
+{
+  "document_id": "v26",
+  "uso": "practica",
+  "spans": [
+    {
+      "start": 41,
+      "end": 65,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 70,
+      "end": 77,
+      "type": "EDAD"
+    },
+    {
+      "start": 186,
+      "end": 196,
+      "type": "FECHA"
+    },
+    {
+      "start": 246,
+      "end": 257,
+      "type": "LOCALIDAD"
+    },
+    {
+      "start": 295,
+      "end": 319,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 772,
+      "end": 788,
+      "type": "FECHA"
+    },
+    {
+      "start": 915,
+      "end": 930,
+      "type": "CONTACTO"
+    },
+    {
+      "start": 967,
+      "end": 974,
+      "type": "ID"
+    }
+  ]
+}
