@@ -1,0 +1,28 @@
+{
+  "document_id": "v02",
+  "uso": "estudio",
+  "omisiones": [],
+  "falsos_positivos": [
+    {
+      "id": "s3",
+      "start": 40,
+      "end": 48,
+      "type": "CENTRO"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s10",
+      "verdad": {
+        "start": 1471,
+        "end": 1486,
+        "type": "CONTACTO"
+      },
+      "propuesta": {
+        "start": 1475,
+        "end": 1486,
+        "type": "CONTACTO"
+      }
+    }
+  ]
+}

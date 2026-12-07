@@ -1,0 +1,39 @@
+{
+  "document_id": "v19",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 99,
+      "end": 121,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 258,
+      "end": 269,
+      "type": "LOCALIDAD"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s1",
+      "start": 183,
+      "end": 189,
+      "type": "FECHA"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s8",
+      "verdad": {
+        "start": 1573,
+        "end": 1588,
+        "type": "CONTACTO"
+      },
+      "propuesta": {
+        "start": 1577,
+        "end": 1588,
+        "type": "CONTACTO"
+      }
+    }
+  ]
+}

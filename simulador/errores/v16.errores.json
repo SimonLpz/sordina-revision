@@ -1,0 +1,28 @@
+{
+  "document_id": "v16",
+  "uso": "estudio",
+  "omisiones": [],
+  "falsos_positivos": [
+    {
+      "id": "s6",
+      "start": 755,
+      "end": 764,
+      "type": "PROFESION"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s8",
+      "verdad": {
+        "start": 935,
+        "end": 946,
+        "type": "LOCALIDAD"
+      },
+      "propuesta": {
+        "start": 940,
+        "end": 946,
+        "type": "LOCALIDAD"
+      }
+    }
+  ]
+}

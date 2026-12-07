@@ -1,0 +1,31 @@
+{
+  "document_id": "v20",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 123,
+      "end": 147,
+      "type": "NOMBRE"
+    },
+    {
+      "start": 457,
+      "end": 476,
+      "type": "LOCALIDAD"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s2",
+      "start": 319,
+      "end": 325,
+      "type": "FECHA"
+    },
+    {
+      "id": "s6",
+      "start": 1434,
+      "end": 1440,
+      "type": "FECHA"
+    }
+  ],
+  "limites_incorrectos": []
+}

@@ -1,0 +1,13 @@
+{
+  "document_id": "v04",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 140,
+      "end": 154,
+      "type": "LOCALIDAD"
+    }
+  ],
+  "falsos_positivos": [],
+  "limites_incorrectos": []
+}

@@ -1,0 +1,27 @@
+{
+  "document_id": "v05",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 468,
+      "end": 495,
+      "type": "NOMBRE"
+    }
+  ],
+  "falsos_positivos": [],
+  "limites_incorrectos": [
+    {
+      "id": "s5",
+      "verdad": {
+        "start": 567,
+        "end": 578,
+        "type": "LOCALIDAD"
+      },
+      "propuesta": {
+        "start": 567,
+        "end": 571,
+        "type": "LOCALIDAD"
+      }
+    }
+  ]
+}

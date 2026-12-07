@@ -1,0 +1,34 @@
+{
+  "document_id": "v25",
+  "uso": "practica",
+  "omisiones": [
+    {
+      "start": 877,
+      "end": 905,
+      "type": "CONTACTO"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s7",
+      "start": 676,
+      "end": 685,
+      "type": "PROFESION"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s3",
+      "verdad": {
+        "start": 51,
+        "end": 58,
+        "type": "EDAD"
+      },
+      "propuesta": {
+        "start": 54,
+        "end": 58,
+        "type": "EDAD"
+      }
+    }
+  ]
+}

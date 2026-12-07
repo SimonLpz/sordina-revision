@@ -1,0 +1,34 @@
+{
+  "document_id": "v28",
+  "uso": "reserva",
+  "omisiones": [
+    {
+      "start": 145,
+      "end": 156,
+      "type": "LOCALIDAD"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s8",
+      "start": 1051,
+      "end": 1057,
+      "type": "CENTRO"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s7",
+      "verdad": {
+        "start": 680,
+        "end": 709,
+        "type": "CENTRO"
+      },
+      "propuesta": {
+        "start": 680,
+        "end": 700,
+        "type": "CENTRO"
+      }
+    }
+  ]
+}

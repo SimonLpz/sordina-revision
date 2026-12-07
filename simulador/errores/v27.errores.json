@@ -1,0 +1,34 @@
+{
+  "document_id": "v27",
+  "uso": "reserva",
+  "omisiones": [
+    {
+      "start": 473,
+      "end": 486,
+      "type": "PROFESION"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s6",
+      "start": 1370,
+      "end": 1376,
+      "type": "CENTRO"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s5",
+      "verdad": {
+        "start": 765,
+        "end": 784,
+        "type": "NOMBRE"
+      },
+      "propuesta": {
+        "start": 765,
+        "end": 778,
+        "type": "NOMBRE"
+      }
+    }
+  ]
+}

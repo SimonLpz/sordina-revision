@@ -1,0 +1,34 @@
+{
+  "document_id": "v11",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 146,
+      "end": 151,
+      "type": "FECHA"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s6",
+      "start": 1592,
+      "end": 1601,
+      "type": "PROFESION"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s1",
+      "verdad": {
+        "start": 182,
+        "end": 198,
+        "type": "NOMBRE"
+      },
+      "propuesta": {
+        "start": 187,
+        "end": 198,
+        "type": "NOMBRE"
+      }
+    }
+  ]
+}

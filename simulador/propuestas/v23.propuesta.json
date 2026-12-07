@@ -1,0 +1,79 @@
+{
+  "schema_version": "0.1",
+  "engine_version": "simulador-0.1",
+  "document_id": "v23",
+  "spans": [
+    {
+      "id": "s1",
+      "start": 57,
+      "end": 78,
+      "type": "NOMBRE",
+      "confidence": 0.83,
+      "strategy": "enmascarar",
+      "replacement": "[NOMBRE]"
+    },
+    {
+      "id": "s2",
+      "start": 206,
+      "end": 214,
+      "type": "CENTRO",
+      "confidence": 0.88,
+      "strategy": "enmascarar",
+      "replacement": "[CENTRO]"
+    },
+    {
+      "id": "s3",
+      "start": 236,
+      "end": 243,
+      "type": "LOCALIDAD",
+      "confidence": 0.96,
+      "strategy": "enmascarar",
+      "replacement": "[LOCALIDAD]"
+    },
+    {
+      "id": "s4",
+      "start": 319,
+      "end": 327,
+      "type": "CENTRO",
+      "confidence": 0.98,
+      "strategy": "enmascarar",
+      "replacement": "[CENTRO]"
+    },
+    {
+      "id": "s5",
+      "start": 671,
+      "end": 696,
+      "type": "NOMBRE",
+      "confidence": 0.93,
+      "strategy": "enmascarar",
+      "replacement": "[NOMBRE]"
+    },
+    {
+      "id": "s6",
+      "start": 1390,
+      "end": 1397,
+      "type": "EDAD",
+      "confidence": 0.97,
+      "strategy": "enmascarar",
+      "replacement": "[EDAD]"
+    },
+    {
+      "id": "s7",
+      "start": 1503,
+      "end": 1510,
+      "type": "ID",
+      "confidence": 0.81,
+      "strategy": "enmascarar",
+      "replacement": "[ID]"
+    },
+    {
+      "id": "s8",
+      "start": 1570,
+      "end": 1598,
+      "type": "CONTACTO",
+      "confidence": 0.79,
+      "strategy": "enmascarar",
+      "replacement": "[CONTACTO]"
+    }
+  ]
+}

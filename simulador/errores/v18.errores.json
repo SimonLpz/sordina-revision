@@ -1,0 +1,21 @@
+{
+  "document_id": "v18",
+  "uso": "estudio",
+  "omisiones": [],
+  "falsos_positivos": [],
+  "limites_incorrectos": [
+    {
+      "id": "s3",
+      "verdad": {
+        "start": 374,
+        "end": 394,
+        "type": "LOCALIDAD"
+      },
+      "propuesta": {
+        "start": 382,
+        "end": 394,
+        "type": "LOCALIDAD"
+      }
+    }
+  ]
+}

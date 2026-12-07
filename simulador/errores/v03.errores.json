@@ -1,0 +1,20 @@
+{
+  "document_id": "v03",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 19,
+      "end": 31,
+      "type": "FECHA"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s7",
+      "start": 686,
+      "end": 693,
+      "type": "PROFESION"
+    }
+  ],
+  "limites_incorrectos": []
+}

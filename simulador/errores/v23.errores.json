@@ -1,0 +1,13 @@
+{
+  "document_id": "v23",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 465,
+      "end": 476,
+      "type": "FECHA"
+    }
+  ],
+  "falsos_positivos": [],
+  "limites_incorrectos": []
+}

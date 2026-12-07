@@ -1,0 +1,34 @@
+{
+  "document_id": "v30",
+  "uso": "reserva",
+  "omisiones": [
+    {
+      "start": 221,
+      "end": 233,
+      "type": "LOCALIDAD"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s4",
+      "start": 272,
+      "end": 278,
+      "type": "FECHA"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s1",
+      "verdad": {
+        "start": 114,
+        "end": 141,
+        "type": "NOMBRE"
+      },
+      "propuesta": {
+        "start": 119,
+        "end": 141,
+        "type": "NOMBRE"
+      }
+    }
+  ]
+}

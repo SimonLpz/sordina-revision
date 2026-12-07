@@ -1,0 +1,25 @@
+{
+  "document_id": "v08",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 377,
+      "end": 388,
+      "type": "PROFESION"
+    },
+    {
+      "start": 663,
+      "end": 683,
+      "type": "NOMBRE"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s9",
+      "start": 1266,
+      "end": 1274,
+      "type": "CENTRO"
+    }
+  ],
+  "limites_incorrectos": []
+}

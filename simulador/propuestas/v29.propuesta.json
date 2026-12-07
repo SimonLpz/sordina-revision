@@ -1,0 +1,106 @@
+{
+  "schema_version": "0.1",
+  "engine_version": "simulador-0.1",
+  "document_id": "v29",
+  "spans": [
+    {
+      "id": "s1",
+      "start": 17,
+      "end": 27,
+      "type": "FECHA",
+      "confidence": 0.95,
+      "strategy": "enmascarar",
+      "replacement": "[FECHA]"
+    },
+    {
+      "id": "s2",
+      "start": 29,
+      "end": 46,
+      "type": "NOMBRE",
+      "confidence": 0.86,
+      "strategy": "enmascarar",
+      "replacement": "[NOMBRE]"
+    },
+    {
+      "id": "s3",
+      "start": 157,
+      "end": 168,
+      "type": "LOCALIDAD",
+      "confidence": 0.93,
+      "strategy": "enmascarar",
+      "replacement": "[LOCALIDAD]"
+    },
+    {
+      "id": "s4",
+      "start": 184,
+      "end": 196,
+      "type": "PROFESION",
+      "confidence": 0.76,
+      "strategy": "enmascarar",
+      "replacement": "[PROFESION]"
+    },
+    {
+      "id": "s5",
+      "start": 200,
+      "end": 209,
+      "type": "CENTRO",
+      "confidence": 0.98,
+      "strategy": "enmascarar",
+      "replacement": "[CENTRO]"
+    },
+    {
+      "id": "s6",
+      "start": 425,
+      "end": 430,
+      "type": "FECHA",
+      "confidence": 0.8,
+      "strategy": "enmascarar",
+      "replacement": "[FECHA]"
+    },
+    {
+      "id": "s7",
+      "start": 611,
+      "end": 633,
+      "type": "NOMBRE",
+      "confidence": 0.77,
+      "strategy": "enmascarar",
+      "replacement": "[NOMBRE]"
+    },
+    {
+      "id": "s8",
+      "start": 1413,
+      "end": 1418,
+      "type": "FECHA",
+      "confidence": 0.98,
+      "strategy": "enmascarar",
+      "replacement": "[FECHA]"
+    },
+    {
+      "id": "s9",
+      "start": 1534,
+      "end": 1542,
+      "type": "CONTACTO",
+      "confidence": 0.76,
+      "strategy": "enmascarar",
+      "replacement": "[CONTACTO]"
+    },
+    {
+      "id": "s10",
+      "start": 1555,
+      "end": 1566,
+      "type": "CONTACTO",
+      "confidence": 0.76,
+      "strategy": "enmascarar",
+      "replacement": "[CONTACTO]"
+    },
+    {
+      "id": "s11",
+      "start": 1653,
+      "end": 1660,
+      "type": "ID",
+      "confidence": 0.81,
+      "strategy": "enmascarar",
+      "replacement": "[ID]"
+    }
+  ]
+}

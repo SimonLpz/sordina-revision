@@ -1,0 +1,31 @@
+{
+  "document_id": "v09",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 253,
+      "end": 263,
+      "type": "FECHA"
+    },
+    {
+      "start": 844,
+      "end": 851,
+      "type": "EDAD"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s6",
+      "start": 1100,
+      "end": 1105,
+      "type": "PROFESION"
+    },
+    {
+      "id": "s8",
+      "start": 1486,
+      "end": 1491,
+      "type": "EDAD"
+    }
+  ],
+  "limites_incorrectos": []
+}

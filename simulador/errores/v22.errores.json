@@ -1,0 +1,34 @@
+{
+  "document_id": "v22",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 148,
+      "end": 159,
+      "type": "LOCALIDAD"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s6",
+      "start": 910,
+      "end": 916,
+      "type": "FECHA"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s5",
+      "verdad": {
+        "start": 773,
+        "end": 793,
+        "type": "NOMBRE"
+      },
+      "propuesta": {
+        "start": 773,
+        "end": 786,
+        "type": "NOMBRE"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "document_id": "v24",
+  "uso": "estudio",
+  "omisiones": [
+    {
+      "start": 1559,
+      "end": 1574,
+      "type": "CONTACTO"
+    },
+    {
+      "start": 1599,
+      "end": 1629,
+      "type": "CONTACTO"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s5",
+      "start": 267,
+      "end": 273,
+      "type": "FECHA"
+    }
+  ],
+  "limites_incorrectos": []
+}

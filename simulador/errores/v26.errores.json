@@ -1,0 +1,34 @@
+{
+  "document_id": "v26",
+  "uso": "practica",
+  "omisiones": [
+    {
+      "start": 295,
+      "end": 319,
+      "type": "NOMBRE"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s6",
+      "start": 892,
+      "end": 900,
+      "type": "CONTACTO"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s3",
+      "verdad": {
+        "start": 186,
+        "end": 196,
+        "type": "FECHA"
+      },
+      "propuesta": {
+        "start": 186,
+        "end": 190,
+        "type": "FECHA"
+      }
+    }
+  ]
+}

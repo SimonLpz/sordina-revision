@@ -1,0 +1,34 @@
+{
+  "document_id": "v29",
+  "uso": "reserva",
+  "omisiones": [
+    {
+      "start": 51,
+      "end": 58,
+      "type": "EDAD"
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "id": "s9",
+      "start": 1534,
+      "end": 1542,
+      "type": "CONTACTO"
+    }
+  ],
+  "limites_incorrectos": [
+    {
+      "id": "s6",
+      "verdad": {
+        "start": 425,
+        "end": 441,
+        "type": "FECHA"
+      },
+      "propuesta": {
+        "start": 425,
+        "end": 430,
+        "type": "FECHA"
+      }
+    }
+  ]
+}
