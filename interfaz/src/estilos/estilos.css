@@ -70,6 +70,19 @@ input::placeholder { color: #62676d; font-style: italic; }
 .panel-tarjeta label { display: grid; gap: .2rem; font-size: .85rem; font-weight: 650; min-width: 0; }
 .panel-tarjeta input { background: #e5e5e5; padding: .4rem .5rem; font-weight: 400; }
 .limites { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+/* Estados de las propuestas */
+.entidad.sin-revisar { background: #dedede; }
+.entidad.aceptado { background: #c8ebce; }
+.entidad.editado { background: #fff0b3; }
+.entidad.rechazado { background: #f5c8c8; }
+/* Botones del panel lateral */
+.acciones-propuesta { display: flex; justify-content: center; align-items: center; gap: .8rem; margin-top: 1rem; }
+.boton-propuesta { width: 44px; height: 44px; border: 0; border-radius: .8rem; display: inline-flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 750; color: #141414; }
+.boton-propuesta.aceptar { background: #c8ebce; }
+.boton-propuesta.editar { background: #fff0b3; }
+.boton-propuesta.rechazar { background: #f5c8c8; }
+.boton-propuesta:not(:disabled):hover { filter: brightness(.9); }
+.estado-propuesta { text-align: center; font-size: .85rem; font-weight: 650; margin: .5rem 0 0; }
 @media (max-width: 850px) {
   .cabecera { padding: .8rem 1rem; min-height: 78px; gap: .6rem; border-radius: 0 0 3rem 3rem; }
   .interruptor { width: 2.15rem; height: 1.2rem; }.interruptor span { width: .9rem; height: .9rem; }

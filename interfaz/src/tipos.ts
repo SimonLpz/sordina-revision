@@ -36,3 +36,8 @@ export interface Fragmento {
   texto: string
   span?: Span
 }
+
+// Decisiones del revisor sobre las propuestas del simulador.
+export type Decision =
+  | { span: string; action: 'aceptado' | 'rechazado' }
+  | { span: string; action: 'editado'; edited_span: Pick<Span, 'start' | 'end' | 'type' | 'replacement'> }
