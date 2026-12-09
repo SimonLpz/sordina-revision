@@ -1,4 +1,4 @@
-import { TIPOS, type Documento, type Fragmento, type Propuesta, type Span } from '../tipos'
+import { TIPOS, type Documento, type Fragmento, type Propuesta, type SpanVisual } from '../tipos'
 
 // Python cuenta puntos de código; JavaScript suele contar unidades UTF-16.
 // Array.from permite utilizar aquí los mismos índices que el corpus de Python.
@@ -32,7 +32,7 @@ export function adaptarPropuesta(id: string, texto: string, datos: unknown): Doc
 }
 
 // Cada vista comparte los mismos spans; cambia únicamente su representación.
-export function fragmentar(texto: string, spans: Span[], desidentificado: boolean): Fragmento[] {
+export function fragmentar(texto: string, spans: SpanVisual[], desidentificado: boolean): Fragmento[] {
   const caracteres = Array.from(texto)
   const resultado: Fragmento[] = []
   let anterior = 0

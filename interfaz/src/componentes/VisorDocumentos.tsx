@@ -1,157 +1,1436 @@
-import { useRef, useState, useLayoutEffect, type UIEvent } from 'react'
+import {
+  useRef,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  type UIEvent,
+  type MouseEvent
+} from 'react'
+
 import { extraer, fragmentar } from '../logica/adaptador'
-import type { Documento, Decision } from '../tipos'
-import { actualizarDecision } from '../logica/revision'
 
-interface Props { documento: Documento; volver: () => void }
+import {
+  TIEMPO_MINIMO_LECTURA_MS,
+  TOLERANCIA_SCROLL_PX
+} from '../logica/configuracion'
 
-export default function VisorDocumentos({ documento, volver }: Props) {
+import {
+  TIPOS,
+  type Documento,
+  type Decision,
+  type TipoEntidad,
+  type SpanAnadido,
+  type SpanVisual
+} from '../tipos'
+
+import {
+  actualizarDecision,
+  obtenerSpan,
+  obtenerSpansVisibles,
+  validarEdicion,
+  limitesValidos,
+  actualizarAnadido
+} from '../logica/revision'
+
+// ==================================================
+// TIPOS Y PROPIEDADES
+// ==================================================
+
+interface Props {
+  documento: Documento
+  titulo: string
+  aprobar: () => void
+}
+
+interface Borrador {
+  start: string
+  end: string
+  tipo: TipoEntidad | ''
+}
+
+interface RangoSeleccionado {
+  start: number
+  end: number
+  x: number
+  y: number
+}
+
+// ==================================================
+// COMPONENTE PRINCIPAL
+// ==================================================
+
+export default function VisorDocumentos({ documento, titulo, aprobar }: Props) {
+
+  // Referencias para sincronizar los documentos.
   const izquierda = useRef<HTMLDivElement>(null)
   const derecha = useRef<HTMLDivElement>(null)
-  const sincronizado = useRef<{ elemento: HTMLDivElement; posicion: number } | null>(null)
-  const progreso = useRef(0)
-  const [seleccion, setSeleccion] = useState<string | null>(null)
-  
-  // Decisiones tomadas durante la revisión del documento.
-  const [decisiones, setDecisiones] = useState<Decision[]>([])
 
-  const span = documento.propuesta.spans.find(s => s.id === seleccion)
-  const decisionActual = decisiones.find(d => d.span === seleccion)
-
-// Aceptar y rechazar prpuestas
-function decidir(accion: 'aceptado' | 'rechazado') {
-
-  if (!span) return
-
-  setDecisiones(anteriores =>
-    actualizarDecision(anteriores, {
-      span: span.id,
-      action: accion
-    })
+  const sincronizado = useRef(
+    new WeakMap<HTMLDivElement, number>()
   )
-}
 
-  function desplazar(evento: UIEvent<HTMLDivElement>, destino: HTMLDivElement | null) {
-    const origen = evento.currentTarget
-    if (sincronizado.current?.elemento === origen && Math.abs(origen.scrollTop - sincronizado.current.posicion) <= 1) {
-      sincronizado.current = null
-      return
-    }
-    if (!destino) return
-    const recorrido = origen.scrollHeight - origen.clientHeight
-    if (recorrido <= 0) return
-    progreso.current = origen.scrollTop / recorrido
-    const posicion = progreso.current * Math.max(0, destino.scrollHeight - destino.clientHeight)
-    if (Math.abs(destino.scrollTop - posicion) > 1) {
-      destino.scrollTop = posicion
-      sincronizado.current = { elemento: destino, posicion: destino.scrollTop }
+  const progreso = useRef(0)
+  const anclaApertura = useRef<{
+    id: string
+    inicio?: number
+    desidentificado: boolean
+  } | null>(null)
+  const arrastre = useRef(false)
+  const contadorAnadidos = useRef(0)
+  // Control del tiempo y de la aprobación.
+  const inicioLectura = useRef<number | null>(null)
+  const aprobacionEnCurso = useRef(false)
+
+// Condiciones de lectura del documento.
+const [finalAlcanzado, setFinalAlcanzado] = useState(false)
+const [tiempoCumplido, setTiempoCumplido] = useState(false)
+
+  // Estados de revisión.
+  const [seleccion, setSeleccion] = useState<string | null>(null)
+  const [decisiones, setDecisiones] = useState<Decision[]>([])
+  const [borrador, setBorrador] = useState<Borrador | null>(null)
+  const [errorAccion, setErrorAccion] = useState('')
+
+  // Estados de los nuevos identificadores.
+  const [anadidos, setAnadidos] = useState<SpanAnadido[]>([])
+  const [creando, setCreando] = useState(false)
+  const [esperandoSeleccion, setEsperandoSeleccion] = useState(false)
+  const [rango, setRango] = useState<RangoSeleccionado | null>(null)
+  const [flotante, setFlotante] = useState(false)
+
+  // Identificador seleccionado.
+  const spanOriginal = documento.propuesta.spans.find(
+    s => s.id === seleccion
+  )
+
+  const spanAnadido = anadidos.find(
+    s => s.id === seleccion
+  )
+
+  const span = spanOriginal
+    ? obtenerSpan(spanOriginal, decisiones)
+    : spanAnadido
+
+  const decisionActual = decisiones.find(
+    d => d.span === seleccion
+  )
+
+  // ==================================================
+  // PREPARACIÓN DEL BORRADOR
+  // ==================================================
+
+  const start = borrador && borrador.start.trim() !== ''
+    ? Number(borrador.start)
+    : NaN
+
+  const end = borrador && borrador.end.trim() !== ''
+    ? Number(borrador.end)
+    : NaN
+
+  const candidato: SpanVisual | null =
+    borrador && borrador.tipo && (span || creando)
+      ? {
+          id: span?.id ?? '',
+          start,
+          end,
+          type: borrador.tipo,
+          replacement: span && borrador.tipo === span.type
+            ? span.replacement
+            : `[${borrador.tipo}]`
+        }
+      : null
+
+  const hayCambios = !!candidato && (
+    creando ||
+    candidato.start !== span?.start ||
+    candidato.end !== span?.end ||
+    candidato.type !== span?.type
+  )
+
+  const errorEdicion = borrador
+    ? !borrador.tipo
+      ? 'Selecciona un tipo de identificador.'
+      : candidato && hayCambios
+        ? validarEdicion(documento, decisiones, candidato, anadidos)
+        : null
+    : null
+
+  // ==================================================
+  // PREVISUALIZACIÓN
+  // ==================================================
+
+  let decisionesVista = decisiones
+  let anadidosVista = anadidos
+
+  // Previsualizamos las ediciones válidas.
+  // Los nuevos identificadores requieren confirmación.
+  if (candidato && hayCambios && !errorEdicion && !creando) {
+
+    if (spanAnadido) {
+
+      anadidosVista = actualizarAnadido(anadidos, candidato)
+
+    } else {
+
+      decisionesVista = actualizarDecision(decisiones, {
+        span: candidato.id,
+        action: 'editado',
+        edited_span: {
+          start: candidato.start,
+          end: candidato.end,
+          type: candidato.type,
+          replacement: candidato.replacement
+        }
+      })
     }
   }
-  // Al cambiar la anchura de las columnas, preservamos el avance aproximado.
-  useLayoutEffect(() => {
-    for (const panel of [izquierda.current, derecha.current]) {
-      if (panel) panel.scrollTop = progreso.current * Math.max(0, panel.scrollHeight - panel.clientHeight)
-    }
-  }, [seleccion, decisiones])
 
+  const spansVisibles = obtenerSpansVisibles(
+    documento,
+    decisionesVista,
+    anadidosVista
+  )
 
-// Representacion de los documentos
-function mostrar(desidentificado: boolean) {
+  // ==================================================
+  // ACEPTAR Y RECHAZAR PROPUESTAS
+  // ==================================================
 
-  return fragmentar(
-    documento.texto,
-    documento.propuesta.spans,
-    desidentificado
-  ).map((f, i) => {
+  function decidir(accion: 'aceptado' | 'rechazado') {
 
-    // Fragmentos sin identificadores.
-    if (!f.span) {
-      return <span key={`texto-${i}`}>{f.texto}</span>
-    }
+    if (!spanOriginal || borrador) return
 
-    const propuesta = f.span
+    if (accion === 'aceptado') {
 
-    // Consultamos la última decisión del participante.
-    const decision = decisiones.find(d => d.span === propuesta.id)
-    const estado = decision?.action ?? 'sin-revisar'
-
-    let textoVisible = f.texto
-
-    // Si se rechaza una propuesta, recuperamos el texto original.
-    if (desidentificado && estado === 'rechazado') {
-      textoVisible = extraer(
-        documento.texto,
-        propuesta.start,
-        propuesta.end
+      const error = validarEdicion(
+        documento,
+        decisiones,
+        spanOriginal,
+        anadidos
       )
+
+      if (error) {
+        setErrorAccion(error)
+        return
+      }
     }
 
-    return (
-      <button
-        type="button"
-        key={propuesta.id}
-        className={`entidad tipo-${propuesta.type} ${estado} ${seleccion === propuesta.id ? 'seleccionada' : ''}`}
-        aria-label={`${textoVisible}, ${propuesta.type}, estado: ${estado}`}
-        aria-pressed={seleccion === propuesta.id}
-        onClick={e => {
-          e.stopPropagation()
-          setSeleccion(propuesta.id)
-        }}
-      >
-        {textoVisible}
-      </button>
+    setErrorAccion('')
+
+    setDecisiones(anteriores =>
+      actualizarDecision(anteriores, {
+        span: spanOriginal.id,
+        action: accion
+      })
     )
-  })
-}
-  return <main className="revision" onClick={() => setSeleccion(null)}>
-    <div className="revision-cabecera"><h1 className="titulo-pestana">Práctica 1 de 2</h1><button className="boton" disabled title="Pendiente de implementar">＋ Añadir</button></div>
-    <div className={`revision-cuerpo ${span ? 'con-panel' : ''}`}>
-      {span && <aside className="panel-lateral" onClick={e => e.stopPropagation()}>
-        <section className="panel-tarjeta">
-          <button type="button" className="cerrar-panel" aria-label="Cerrar panel" onClick={() => setSeleccion(null)}>×</button>
-          <h2 className={`tipo-${span.type}`}>PROPUESTA</h2>
-          <label>Fragmento original<input readOnly value={extraer(documento.texto, span.start, span.end)} /></label>
-          <div className="limites"><label>Start<input readOnly value={span.start} /></label><label>End<input readOnly value={span.end} /></label></div>
-          <label>Tipo<input readOnly value={span.type} /></label>
-          <p className="estado-propuesta">
-            Estado: {decisionActual?.action ?? 'Sin revisar'}
+  }
+
+  // ==================================================
+  // EDICIÓN DE IDENTIFICADORES
+  // ==================================================
+
+  function iniciarEdicion() {
+
+    if (!span) return
+
+    setErrorAccion('')
+
+    setBorrador({
+      start: String(span.start),
+      end: String(span.end),
+      tipo: span.type
+    })
+  }
+
+  function guardarEdicion(): boolean {
+
+    if (creando) return false
+    if (!borrador) return true
+    if (!candidato || errorEdicion) return false
+
+    if (hayCambios) {
+
+      if (spanAnadido) {
+
+        setAnadidos(anteriores =>
+          actualizarAnadido(anteriores, candidato)
+        )
+
+      } else {
+
+        setDecisiones(anteriores =>
+          actualizarDecision(anteriores, {
+            span: candidato.id,
+            action: 'editado',
+            edited_span: {
+              start: candidato.start,
+              end: candidato.end,
+              type: candidato.type,
+              replacement: candidato.replacement
+            }
+          })
+        )
+      }
+    }
+
+    setBorrador(null)
+    setErrorAccion('')
+
+    return true
+  }
+
+  function cancelarEdicion() {
+
+    setBorrador(null)
+    setErrorAccion('')
+  }
+
+  // ==================================================
+  // ABRIR Y CERRAR EL PANEL
+  // ==================================================
+
+  function limpiarSeleccion() {
+
+    setRango(null)
+    setFlotante(false)
+
+    window.getSelection()?.removeAllRanges()
+  }
+
+  function abrirPropuesta(
+    id: string,
+    inicio?: number,
+    desidentificado = false
+  ) {
+
+    if (creando || id === seleccion) return
+    if (!guardarEdicion()) return
+
+    // Guardamos el identificador si el panel estaba cerrado.
+    if (seleccion === null) {
+
+      anclaApertura.current = {
+        id,
+        inicio,
+        desidentificado
+      }
+    }
+
+    limpiarSeleccion()
+
+    setEsperandoSeleccion(false)
+    setSeleccion(id)
+    setErrorAccion('')
+  }
+
+  function cerrarPanel() {
+
+    // Un nuevo identificador requiere confirmación
+    // o cancelación explícita.
+    if (creando) return
+    if (!guardarEdicion()) return
+
+    setSeleccion(null)
+    setErrorAccion('')
+
+    limpiarSeleccion()
+  }
+
+  // ==================================================
+  // CREACIÓN DE IDENTIFICADORES
+  // ==================================================
+
+  function iniciarNuevo(fragmento: RangoSeleccionado) {
+
+    if (creando || !guardarEdicion()) return
+
+    setSeleccion(null)
+    setCreando(true)
+    setEsperandoSeleccion(false)
+    setErrorAccion('')
+
+    setBorrador({
+      start: String(fragmento.start),
+      end: String(fragmento.end),
+      tipo: ''
+    })
+
+    limpiarSeleccion()
+  }
+
+  function pulsarAnadir() {
+
+    if (creando) return
+
+    if (esperandoSeleccion) {
+
+      setEsperandoSeleccion(false)
+      limpiarSeleccion()
+
+      return
+    }
+
+    // Opción A: ya existe una selección de texto.
+    if (rango) {
+
+      iniciarNuevo(rango)
+
+      return
+    }
+
+    // Opción B: esperamos a que se seleccione el texto.
+    if (!guardarEdicion()) return
+
+    setSeleccion(null)
+    setErrorAccion('')
+    setEsperandoSeleccion(true)
+  }
+
+  function confirmarNuevo() {
+
+    if (!creando || !candidato || errorEdicion) return
+
+    // Generamos un identificador único.
+    let id: string
+
+    do {
+
+      contadorAnadidos.current += 1
+      id = `r${contadorAnadidos.current}`
+
+    } while (
+      documento.propuesta.spans.some(s => s.id === id) ||
+      anadidos.some(s => s.id === id)
+    )
+
+    const nuevo: SpanAnadido = {
+      id,
+      start: candidato.start,
+      end: candidato.end,
+      type: candidato.type,
+      origin: 'revisor',
+      replacement: candidato.replacement
+    }
+
+    setAnadidos(anteriores => [...anteriores, nuevo])
+
+    setCreando(false)
+    setBorrador(null)
+    setSeleccion(id)
+    setErrorAccion('')
+  }
+
+  function cancelarNuevo() {
+
+    setCreando(false)
+    setBorrador(null)
+    setSeleccion(null)
+    setEsperandoSeleccion(false)
+    setErrorAccion('')
+
+    limpiarSeleccion()
+  }
+
+  function eliminarAnadido() {
+
+    if (!spanAnadido || borrador) return
+
+    setAnadidos(anteriores =>
+      anteriores.filter(s => s.id !== spanAnadido.id)
+    )
+
+    setSeleccion(null)
+    setErrorAccion('')
+  }
+
+  // ==================================================
+  // SELECCIÓN DE TEXTO CON EL RATÓN
+  // ==================================================
+
+  // Convierte los límites de la propuesta desidentificada
+  // a las posiciones correspondientes del texto original.
+  function convertirLimites(start: number, end: number) {
+
+    const fragmentos = fragmentar(
+      documento.texto,
+      spansVisibles,
+      true
+    )
+
+    let posicionVista = 0
+    let posicionOriginal = 0
+
+    let inicioOriginal: number | null = null
+    let finOriginal: number | null = null
+
+    for (const fragmento of fragmentos) {
+
+      const longitud = Array.from(fragmento.texto).length
+      const finVista = posicionVista + longitud
+
+      const inicio = fragmento.span?.start ?? posicionOriginal
+      const fin = fragmento.span?.end ?? inicio + longitud
+
+      const sustituido = fragmento.span &&
+        fragmento.texto !== extraer(documento.texto, inicio, fin)
+
+      // Comprobamos si la selección incluye este fragmento.
+      if (start < finVista && end > posicionVista) {
+
+        if (inicioOriginal === null) {
+          inicioOriginal = sustituido
+            ? inicio
+            : inicio + Math.max(0, start - posicionVista)
+        }
+
+        finOriginal = sustituido
+          ? fin
+          : inicio + Math.min(longitud, end - posicionVista)
+      }
+
+      posicionVista = finVista
+      posicionOriginal = fin
+    }
+
+    if (inicioOriginal === null || finOriginal === null) {
+      return null
+    }
+
+    return { start: inicioOriginal, end: finOriginal }
+  }
+
+  function seleccionarTexto(
+  evento: MouseEvent<HTMLDivElement>,
+  desidentificado: boolean
+  ) {
+
+    const seleccionTexto = window.getSelection()
+
+    if (
+      !seleccionTexto ||
+      seleccionTexto.isCollapsed ||
+      !seleccionTexto.rangeCount
+    ) {
+      return
+    }
+
+    const intervalo = seleccionTexto.getRangeAt(0)
+    const visor = evento.currentTarget
+
+    // Solo permitimos seleccionar dentro del original.
+    if (
+      !visor.contains(intervalo.startContainer) ||
+      !visor.contains(intervalo.endContainer)
+    ) {
+      return
+    }
+
+    const rangoInicio = document.createRange()
+
+    rangoInicio.selectNodeContents(visor)
+    rangoInicio.setEnd(
+      intervalo.startContainer,
+      intervalo.startOffset
+    )
+
+    const rangoFinal = document.createRange()
+
+    rangoFinal.selectNodeContents(visor)
+    rangoFinal.setEnd(
+      intervalo.endContainer,
+      intervalo.endOffset
+    )
+
+    // Respetamos los índices Unicode del contrato.
+    let start = Array.from(rangoInicio.toString()).length
+    let end = Array.from(rangoFinal.toString()).length
+
+    if (start >= end) return
+
+    arrastre.current = true
+
+    // No permitimos modificar límites desde la izquierda.
+    if (desidentificado && borrador) {
+      seleccionTexto.removeAllRanges()
+      return
+    }
+
+    // Convertimos los índices de la propuesta desidentificada.
+    if (desidentificado) {
+
+      const limites = convertirLimites(start, end)
+
+      if (!limites) return
+
+      start = limites.start
+      end = limites.end
+    }
+
+    // Si estamos editando, actualizamos los límites.
+    if (borrador) {
+
+      setBorrador(anterior =>
+        anterior ? {
+          ...anterior,
+          start: String(start),
+          end: String(end)
+        } : null
+      )
+
+      seleccionTexto.removeAllRanges()
+
+      return
+    }
+
+    // Calculamos la posición del botón flotante.
+    const rectangulo = intervalo.getBoundingClientRect()
+
+    const fragmento: RangoSeleccionado = {
+      start,
+      end,
+      x: Math.max(
+        8,
+        Math.min(rectangulo.right - 100, window.innerWidth - 120)
+      ),
+      y: rectangulo.top > 50
+        ? rectangulo.top - 44
+        : rectangulo.bottom + 5
+    }
+
+    // Opción B: el usuario había pulsado Añadir.
+    if (esperandoSeleccion) {
+
+      iniciarNuevo(fragmento)
+
+      return
+    }
+
+    // Opciones A y C: conservamos la selección.
+    setRango(fragmento)
+    setFlotante(true)
+  }
+
+  // ==================================================
+  // TIEMPO MÍNIMO DE LECTURA
+  // ==================================================
+
+  useEffect(() => {
+
+    // Registramos el instante de inicio de la revisión.
+    inicioLectura.current = performance.now()
+
+    // Habilitamos la condición temporal cuando corresponda.
+    const temporizador = window.setTimeout(() => {
+
+      setTiempoCumplido(true)
+
+    }, TIEMPO_MINIMO_LECTURA_MS)
+
+    // Eliminamos el temporizador al cambiar de documento.
+    return () => {
+
+      window.clearTimeout(temporizador)
+
+    }
+
+  }, [])
+
+  // ==================================================
+  // COMPROBACIÓN DEL FINAL DE LECTURA
+  // ==================================================
+
+  function estaAlFinal(panel: HTMLDivElement): boolean {
+
+    const distanciaRestante =
+      panel.scrollHeight -
+      panel.clientHeight -
+      panel.scrollTop
+
+    return distanciaRestante <= TOLERANCIA_SCROLL_PX
+  }
+
+  function comprobarFinalLectura(soloSiCabe = false) {
+
+    const original = derecha.current
+    const propuesta = izquierda.current
+
+    if (!original || !propuesta) return
+
+    if (original.clientHeight === 0 || propuesta.clientHeight === 0) return
+
+    // Comprobamos si ambos documentos caben completamente.
+    const originalCompleto =
+      original.scrollHeight - original.clientHeight <= TOLERANCIA_SCROLL_PX
+
+    const propuestaCompleta =
+      propuesta.scrollHeight - propuesta.clientHeight <= TOLERANCIA_SCROLL_PX
+
+    if (originalCompleto && propuestaCompleta) {
+
+      setFinalAlcanzado(true)
+
+      return
+    }
+
+    // Los cambios automáticos de tamaño no deben
+    // confundirse con un desplazamiento manual.
+    if (soloSiCabe) return
+
+    // Comprobamos si ambos visores han llegado al final.
+    if (estaAlFinal(original) && estaAlFinal(propuesta)) {
+
+      setFinalAlcanzado(true)
+
+    }
+  }
+
+  // ==================================================
+  // SINCRONIZACIÓN DEL SCROLL
+  // ==================================================
+
+  // Desplazamiento automático de un visor.
+  function posicionarScroll(
+    panel: HTMLDivElement,
+    posicion: number
+  ) {
+
+    panel.scrollTop = posicion
+
+    sincronizado.current.set(
+      panel,
+      panel.scrollTop
+    )
+  }
+
+  // Sincronización durante el desplazamiento manual.
+  function desplazar(
+    evento: UIEvent<HTMLDivElement>,
+    destino: HTMLDivElement | null
+  ) {
+
+    const origen = evento.currentTarget
+
+    const posicionEsperada = sincronizado.current.get(origen)
+
+    // Ignoramos los desplazamientos automáticos.
+    if (posicionEsperada !== undefined) {
+
+      sincronizado.current.delete(origen)
+
+      if (Math.abs(origen.scrollTop - posicionEsperada) <= 1) {
+        return
+      }
+    }
+
+    setFlotante(false)
+
+    if (!destino) return
+
+    const recorrido = origen.scrollHeight - origen.clientHeight
+
+    if (recorrido <= 0) return
+
+    progreso.current = origen.scrollTop / recorrido
+
+    const posicion = progreso.current * Math.max(
+      0,
+      destino.scrollHeight - destino.clientHeight
+    )
+
+    if (Math.abs(destino.scrollTop - posicion) > 1) {
+
+      posicionarScroll(destino, posicion)
+    }
+    // Comprobamos si el desplazamiento manual ha llegado al final.
+    comprobarFinalLectura()
+  }
+
+  // ==================================================
+  // MANTENER VISIBLE EL IDENTIFICADOR
+  // ==================================================
+
+  function mantenerVisible(
+    panel: HTMLDivElement,
+    id: string,
+    inicio?: number
+  ) {
+
+    // Buscamos el identificador dentro del documento.
+    const elementos = Array.from(
+      panel.querySelectorAll<HTMLElement>('[data-span-id]')
+    ).filter(elemento => elemento.dataset.spanId === id)
+
+    const elemento = elementos.find(
+      elemento => Number(elemento.dataset.spanStart) === inicio
+    ) ?? elementos[0]
+
+    if (!elemento) return
+
+    const zonaVisible = panel.getBoundingClientRect()
+    const fragmento = elemento.getBoundingClientRect()
+
+    const superior =
+      fragmento.top - zonaVisible.top - panel.clientTop
+
+    const inferior = superior + fragmento.height
+
+    // Solo desplazamos el visor si el identificador
+    // no está completamente visible.
+    if (superior < 0 || inferior > panel.clientHeight) {
+
+      const posicion =
+        panel.scrollTop +
+        superior -
+        (panel.clientHeight - fragmento.height) / 2
+
+      posicionarScroll(panel, posicion)
+    }
+  }
+
+  // ==================================================
+  // AJUSTAR EL SCROLL DESPUÉS DE CAMBIAR LA INTERFAZ
+  // ==================================================
+
+  useLayoutEffect(() => {
+
+    // Conservamos aproximadamente la posición de lectura.
+    for (const panel of [izquierda.current, derecha.current]) {
+
+      if (panel) {
+
+        posicionarScroll(
+          panel,
+          progreso.current * Math.max(
+            0,
+            panel.scrollHeight - panel.clientHeight
+          )
+        )
+      }
+    }
+
+    const ancla = anclaApertura.current
+
+    // Si acabamos de abrir el panel, comprobamos
+    // que el identificador sea visible en ambos textos.
+    if (ancla) {
+
+      for (const panel of [izquierda.current, derecha.current]) {
+
+        if (panel) {
+
+          mantenerVisible(
+            panel,
+            ancla.id,
+            ancla.inicio
+          )
+        }
+      }
+
+      const origen = ancla.desidentificado
+        ? izquierda.current
+        : derecha.current
+
+      if (origen) {
+
+        const recorrido = origen.scrollHeight - origen.clientHeight
+
+        progreso.current = recorrido > 0
+          ? origen.scrollTop / recorrido
+          : 0
+      }
+
+      anclaApertura.current = null
+    }
+    comprobarFinalLectura(true)
+  }, [seleccion, decisiones, borrador, anadidos, creando])
+
+  // ==================================================
+  // COMPROBAR CAMBIOS EN EL TAMAÑO DE LOS VISORES
+  // ==================================================
+
+  useLayoutEffect(() => {
+
+    const observador = new ResizeObserver(() => {
+
+      comprobarFinalLectura(true)
+
+    })
+
+    if (izquierda.current) {
+
+      observador.observe(izquierda.current)
+
+    }
+
+    if (derecha.current) {
+
+      observador.observe(derecha.current)
+
+    }
+
+    return () => {
+
+      observador.disconnect()
+
+    }
+
+  }, [])
+
+  // ==================================================
+  // REPRESENTACIÓN DE LOS DOCUMENTOS
+  // ==================================================
+
+  function mostrar(desidentificado: boolean) {
+
+    return fragmentar(
+      documento.texto,
+      spansVisibles,
+      desidentificado
+    ).map((f, i) => {
+
+      if (!f.span) {
+        return <span key={`texto-${i}`}>{f.texto}</span>
+      }
+
+      const propuesta = f.span
+
+      const esAnadido = anadidosVista.some(
+        s => s.id === propuesta.id
+      )
+
+      const decision = decisionesVista.find(
+        d => d.span === propuesta.id
+      )
+
+      const estado = esAnadido
+        ? 'anadido'
+        : decision?.action ?? 'sin-revisar'
+
+      return (
+
+        <span
+          key={`${propuesta.id}-${propuesta.start}`}
+          data-span-id={propuesta.id}
+          data-span-start={propuesta.start}
+          role="button"
+          tabIndex={0}
+          className={`entidad tipo-${propuesta.type} ${estado} ${seleccion === propuesta.id ? 'seleccionada' : ''}`}
+          aria-label={`${f.texto}, ${propuesta.type}, estado: ${estado}`}
+          aria-pressed={seleccion === propuesta.id}
+          onClick={e => {
+            e.stopPropagation()
+            abrirPropuesta(propuesta.id, propuesta.start, desidentificado)
+          }}
+          onKeyDown={e => {
+
+            if (e.key === 'Enter' || e.key === ' ') {
+
+              e.preventDefault()
+              e.stopPropagation()
+
+              abrirPropuesta(propuesta.id, propuesta.start, desidentificado)
+            }
+          }}
+        >
+          {f.texto}
+        </span>
+      )
+    })
+  }
+
+  // ==================================================
+  // INFORMACIÓN DEL PANEL
+  // ==================================================
+
+  const fragmentoPanel =
+    borrador && limitesValidos(documento.texto, start, end)
+      ? extraer(documento.texto, start, end)
+      : span
+        ? extraer(documento.texto, span.start, span.end)
+        : ''
+
+  const estados = {
+    aceptado: 'Aceptado',
+    rechazado: 'Rechazado',
+    editado: 'Editado'
+  }
+
+  const tituloPanel = creando
+    ? 'NUEVO'
+    : spanAnadido
+      ? 'AÑADIDO'
+      : 'PROPUESTA'
+
+  const tipoPanel = borrador?.tipo ?? span?.type ?? ''
+
+  const rechazadosRelacionados = span
+    ? documento.propuesta.spans.filter(otro =>
+        otro.id !== span.id &&
+        decisiones.some(d =>
+          d.span === otro.id && d.action === 'rechazado'
+        ) &&
+        otro.start < span.end &&
+        otro.end > span.start
+      )
+    : []
+
+  // ==================================================
+  // CONDICIONES DE APROBACIÓN DEL DOCUMENTO
+  // ==================================================
+
+  const puedeAprobar =
+    finalAlcanzado &&
+    tiempoCumplido &&
+    !creando &&
+    !esperandoSeleccion &&
+    !errorEdicion  
+  // ==================================================
+  // INTERFAZ VISUAL
+  // ==================================================
+
+  return (
+
+    <main className="revision" onClick={cerrarPanel}>
+
+      {/* CABECERA DE REVISIÓN */}
+
+      <div className="revision-cabecera">
+
+        {esperandoSeleccion && (
+
+          <p className="aviso-seleccion" role="status">
+            Selecciona un fragmento del texto.
           </p>
 
-          <div className="acciones-propuesta">
+        )}
 
-             <button
-                type="button"
-                className="boton-propuesta aceptar"
-                aria-label="Aceptar propuesta"
-                title="Aceptar propuesta"
-                onClick={() => decidir('aceptado')}
-              >
-               ✓
-              </button>
+        <h1 className="titulo-pestana">{titulo}</h1>
+
+        <button
+          className="boton"
+          disabled={creando}
+          onClick={e => {
+
+            e.stopPropagation()
+            pulsarAnadir()
+
+          }}
+        >
+          {esperandoSeleccion ? 'Cancelar selección' : '＋ Añadir'}
+        </button>
+
+      </div>
+
+      <div className={`revision-cuerpo ${span || creando ? 'con-panel' : ''}`}>
+
+        {/* PANEL LATERAL */}
+
+        {(span || creando) && (
+
+          <aside className="panel-lateral" onClick={e => e.stopPropagation()}>
+
+            <section className="panel-tarjeta">
+
               <button
                 type="button"
-                className="boton-propuesta editar"
-                aria-label="Editar propuesta"
-                title="Editar propuesta"
-                disabled
-              >
-                ✎
-              </button>
-              <button
-                type="button"
-                className="boton-propuesta rechazar"
-                aria-label="Rechazar propuesta"
-                title="Rechazar propuesta"
-                onClick={() => decidir('rechazado')}
+                className="cerrar-panel"
+                aria-label="Cerrar panel"
+                onClick={creando ? cancelarNuevo : cerrarPanel}
               >
                 ×
               </button>
-            </div>
+
+              <h2 className={tipoPanel ? `tipo-${tipoPanel}` : 'tipo-nuevo'}>
+                {tituloPanel}
+              </h2>
+
+              <label>
+                Fragmento original
+                <input readOnly value={fragmentoPanel} />
+              </label>
+
+              {/* LÍMITES */}
+
+              <div className="limites">
+
+                <label>
+
+                  Start
+
+                  <input
+                    type="number"
+                    readOnly={!borrador}
+                    value={borrador?.start ?? span?.start ?? ''}
+                    onChange={e => setBorrador(anterior =>
+                      anterior ? {
+                        ...anterior,
+                        start: e.target.value
+                      } : null
+                    )}
+                  />
+
+                </label>
+
+                <label>
+
+                  End
+
+                  <input
+                    type="number"
+                    readOnly={!borrador}
+                    value={borrador?.end ?? span?.end ?? ''}
+                    onChange={e => setBorrador(anterior =>
+                      anterior ? {
+                        ...anterior,
+                        end: e.target.value
+                      } : null
+                    )}
+                  />
+
+                </label>
+
+              </div>
+
+              {/* TIPO */}
+
+              <label>
+
+                Tipo
+
+                {borrador ? (
+
+                  <select
+                    value={borrador.tipo}
+                    onChange={e => setBorrador(anterior =>
+                      anterior ? {
+                        ...anterior,
+                        tipo: e.target.value as TipoEntidad | ''
+                      } : null
+                    )}
+                  >
+
+                    {creando && (
+                      <option value="" disabled>
+                        Selecciona un tipo
+                      </option>
+                    )}
+
+                    {TIPOS.map(tipo => (
+                      <option key={tipo} value={tipo}>{tipo}</option>
+                    ))}
+
+                  </select>
+
+                ) : (
+
+                  <input readOnly value={span?.type ?? ''} />
+
+                )}
+
+              </label>
+
+              {/* ESTADO */}
+
+              <p className="estado-propuesta">
+
+                Estado: {
+                  creando
+                    ? 'Pendiente de confirmar'
+                    : borrador
+                      ? 'En edición'
+                      : spanAnadido
+                        ? 'Añadido'
+                        : decisionActual
+                          ? estados[decisionActual.action]
+                          : 'Sin revisar'
+                }
+
+              </p>
+
+              {borrador && (
+
+                <p className="ayuda">
+                  Modifica los límites manualmente o selecciona
+                  el fragmento en el texto original.
+                </p>
+
+              )}
+
+              {(errorEdicion || errorAccion) && (
+
+                <p className="error-edicion" role="alert">
+                  {errorEdicion || errorAccion}
+                </p>
+
+              )}
+
+              {/* BOTONES */}
+
+              <div className="acciones-propuesta">
+
+                {creando ? (
+
+                  <>
+                    <button
+                      type="button"
+                      className="boton-propuesta aceptar"
+                      aria-label="Confirmar nuevo identificador"
+                      title="Confirmar nuevo identificador"
+                      disabled={!candidato || !!errorEdicion}
+                      onClick={confirmarNuevo}
+                    >
+                      ✓
+                    </button>
+
+                    <button
+                      type="button"
+                      className="boton-propuesta rechazar"
+                      aria-label="Cancelar nuevo identificador"
+                      title="Cancelar nuevo identificador"
+                      onClick={cancelarNuevo}
+                    >
+                      ×
+                    </button>
+                  </>
+
+                ) : (
+
+                  <>
+
+                    {!spanAnadido && (
+
+                      <button
+                        type="button"
+                        className="boton-propuesta aceptar"
+                        aria-label="Aceptar propuesta original"
+                        title="Aceptar propuesta original"
+                        disabled={!!borrador}
+                        onClick={() => decidir('aceptado')}
+                      >
+                        ✓
+                      </button>
+
+                    )}
+
+                    <button
+                      type="button"
+                      className="boton-propuesta editar"
+                      aria-label={borrador ? 'Guardar edición' : 'Editar identificador'}
+                      title={borrador ? 'Guardar edición' : 'Editar identificador'}
+                      disabled={!!errorEdicion}
+                      onClick={() => borrador
+                        ? guardarEdicion()
+                        : iniciarEdicion()
+                      }
+                    >
+                      {borrador ? '💾' : '✎'}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="boton-propuesta rechazar"
+                      aria-label={spanAnadido ? 'Eliminar identificador' : 'Rechazar propuesta'}
+                      title={spanAnadido ? 'Eliminar identificador' : 'Rechazar propuesta'}
+                      disabled={!!borrador}
+                      onClick={() => spanAnadido
+                        ? eliminarAnadido()
+                        : decidir('rechazado')
+                      }
+                    >
+                      ×
+                    </button>
+
+                  </>
+
+                )}
+
+              </div>
+
+              {borrador && !creando && (
+
+                <button
+                  type="button"
+                  className="cancelar-edicion"
+                  onClick={cancelarEdicion}
+                >
+                  Cancelar edición
+                </button>
+
+              )}
+
+              {!borrador && rechazadosRelacionados.map(otro => (
+
+                <button
+                  type="button"
+                  className="cancelar-edicion"
+                  key={otro.id}
+                  onClick={() => abrirPropuesta(otro.id)}
+                >
+                  Ver propuesta rechazada: {
+                    extraer(documento.texto, otro.start, otro.end)
+                  }
+                </button>
+
+              ))}
+
+            </section>
+
+          </aside>
+
+        )}
+
+        {/* DOCUMENTO DESIDENTIFICADO */}
+
+        <section className="columna-texto">
+
+          <h2>Propuesta desidentificada</h2>
+
+          <div
+            className={`visor ${esperandoSeleccion ? 'seleccionando' : ''}`}
+            ref={izquierda}
+            tabIndex={0}
+            role="region"
+            aria-label="Propuesta desidentificada"
+            onScroll={e => desplazar(e, derecha.current)}
+            onMouseDown={() => {
+
+              arrastre.current = false
+              setRango(null)
+              setFlotante(false)
+
+            }}
+            onMouseUp={e => seleccionarTexto(e, true)}
+            onClickCapture={e => {
+
+              if (arrastre.current) {
+
+                e.stopPropagation()
+                arrastre.current = false
+              }
+            }}
+          >
+            {mostrar(true)}
+          </div>
+
         </section>
-      </aside>}
-      <section className="columna-texto"><h2>Propuesta desidentificada</h2><div className="visor" ref={izquierda} tabIndex={0} role="region" aria-label="Propuesta desidentificada" onScroll={e => desplazar(e, derecha.current)}>{mostrar(true)}</div></section>
-      <section className="columna-texto"><h2>Texto original</h2><div className="visor" ref={derecha} tabIndex={0} role="region" aria-label="Texto original" onScroll={e => desplazar(e, izquierda.current)}>{mostrar(false)}</div></section>
-    </div>
-    <div className="acciones"><button className="boton secundario" onClick={volver}>Volver al inicio (desarrollo)</button><button className="boton" disabled>Aprobar y enviar</button></div>
-  </main>
+
+        {/* DOCUMENTO ORIGINAL */}
+
+        <section className="columna-texto">
+
+          <h2>Texto original</h2>
+
+          <div
+            className={`visor ${borrador || esperandoSeleccion ? 'seleccionando' : ''}`}
+            ref={derecha}
+            tabIndex={0}
+            role="region"
+            aria-label="Texto original"
+            onScroll={e => desplazar(e, izquierda.current)}
+            onMouseDown={() => {
+
+              arrastre.current = false
+              setRango(null)
+              setFlotante(false)
+
+            }}
+            onMouseUp={e => seleccionarTexto(e, false)}
+            onClickCapture={e => {
+
+              // Evitamos que el arrastre se interprete como
+              // una pulsación sobre otro identificador.
+              if (arrastre.current) {
+
+                e.stopPropagation()
+                arrastre.current = false
+              }
+            }}
+          >
+            {mostrar(false)}
+          </div>
+
+        </section>
+
+      </div>
+
+      {/* BOTÓN FLOTANTE PARA AÑADIR */}
+
+      {flotante && rango && !borrador && !creando && (
+
+        <button
+          type="button"
+          className="anadir-flotante"
+          style={{
+            left: rango.x,
+            top: rango.y
+          }}
+          onMouseDown={e => e.preventDefault()}
+          onClick={e => {
+
+            e.stopPropagation()
+            iniciarNuevo(rango)
+
+          }}
+        >
+          ＋ Añadir
+        </button>
+
+      )}
+
+      {/* BOTONES INFERIORES */}
+
+      <div className="acciones">
+
+        <p className="aviso-lectura aviso-aprobacion" role="status">
+
+          {creando || esperandoSeleccion
+            ? 'Completa o cancela la creación del identificador.'
+            : errorEdicion
+              ? 'Corrige o cancela la edición pendiente.'
+              : !finalAlcanzado
+                ? 'Desplázate hasta el final de los documentos.'
+                : !tiempoCumplido
+                  ? 'Continúa revisando el documento.'
+                  : 'Ya puedes aprobar el documento.'
+          }
+
+        </p>
+
+        <button
+          className="boton"
+          disabled={!puedeAprobar}
+          onClick={e => {
+
+            e.stopPropagation()
+
+            // Impedimos aprobaciones incorrectas o duplicadas.
+            if (
+              !puedeAprobar ||
+              aprobacionEnCurso.current ||
+              e.detail > 1
+            ) return
+
+            // Verificamos nuevamente el tiempo transcurrido.
+            if (
+              inicioLectura.current === null ||
+              performance.now() - inicioLectura.current <
+              TIEMPO_MINIMO_LECTURA_MS
+            ) return
+
+            // Guardamos cualquier edición válida pendiente.
+            if (!guardarEdicion()) return
+
+            aprobacionEnCurso.current = true
+
+            // Pasamos directamente al siguiente documento.
+            aprobar()
+
+          }}
+        >
+          Aprobar y enviar
+        </button>
+
+      </div>
+
+    </main>
+  )
 }

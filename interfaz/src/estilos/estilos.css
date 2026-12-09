@@ -69,6 +69,7 @@ input::placeholder { color: #62676d; font-style: italic; }
 .cerrar-panel { position: absolute; right: .6rem; top: .25rem; border: 0; background: transparent; font-size: 1.6rem; line-height: 1; min-width: 30px; min-height: 30px; }
 .panel-tarjeta label { display: grid; gap: .2rem; font-size: .85rem; font-weight: 650; min-width: 0; }
 .panel-tarjeta input { background: #e5e5e5; padding: .4rem .5rem; font-weight: 400; }
+.panel-tarjeta:has(select) { margin-top: 1rem; gap: .5rem; }
 .limites { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 /* Estados de las propuestas */
 .entidad.sin-revisar { background: #dedede; }
@@ -83,6 +84,34 @@ input::placeholder { color: #62676d; font-style: italic; }
 .boton-propuesta.rechazar { background: #f5c8c8; }
 .boton-propuesta:not(:disabled):hover { filter: brightness(.9); }
 .estado-propuesta { text-align: center; font-size: .85rem; font-weight: 650; margin: .5rem 0 0; }
+/* Campos editables del panel lateral */
+.panel-tarjeta input:not([readonly]) { background: #fff; border: 2px solid var(--azul); }
+.panel-tarjeta select { width: 100%; background: #fff; border: 2px solid var(--azul); border-radius: .65rem; padding: .4rem .5rem; font: inherit; font-weight: 400; color: #141414; }
+/* Selección manual del texto */
+.entidad { cursor: pointer; }
+.visor.seleccionando, .visor.seleccionando .entidad { cursor: text; user-select: text; }
+.visor.seleccionando ::selection { background: #b7d6ff; color: #141414; }
+/* Mensajes de error */
+.error-edicion { color: #a71919; font-size: .85rem; font-weight: 650; text-align: center; margin: .4rem 0; }
+/* Cancelación de la edición */
+.cancelar-edicion { background: transparent; border: 0; color: var(--azul); font-size: .85rem; font-weight: 650; text-decoration: underline; padding: .5rem; }
+.cancelar-edicion:hover { color: #002f70; }
+/* Identificadores añadidos manualmente */
+.entidad.anadido { background: #cce4fa; }
+.tipo-nuevo { --tipo: var(--azul); }
+/* Selección de nuevos identificadores */
+.visor { user-select: text; }
+.aviso-seleccion { grid-column: 1; color: var(--azul); font-size: .9rem; font-weight: 650; margin: 0; }
+/* Botón flotante */
+.anadir-flotante { position: fixed; z-index: 20; background: var(--azul); color: white; border: 0; border-radius: 999px; padding: .5rem 1rem; font-size: .9rem; font-weight: 700; box-shadow: 0 3px 10px #0003; }
+.anadir-flotante:hover { background: #00377f; }
+/* Aviso de lectura obligatoria */
+.aviso-lectura { color: #455566; font-size: .9rem; text-align: center; margin: 0; flex-shrink: 0; }
+.texto-instrucciones { min-height: 0; }
+/* Pantalla de agradecimientos */
+.agradecimientos { text-align: center; }
+/* Aviso de las condiciones de aprobación */
+.aviso-aprobacion { flex-basis: 100%; text-align: center; margin: 0; }
 @media (max-width: 850px) {
   .cabecera { padding: .8rem 1rem; min-height: 78px; gap: .6rem; border-radius: 0 0 3rem 3rem; }
   .interruptor { width: 2.15rem; height: 1.2rem; }.interruptor span { width: .9rem; height: .9rem; }
