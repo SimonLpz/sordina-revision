@@ -1,0 +1,67 @@
+name: Publicar SORDINA en GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+
+      - name: Descargar repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Preparar datos de la interfaz
+        working-directory: interfaz
+        run: python preparar_datos.py
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: npm
+          cache-dependency-path: interfaz/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: interfaz
+        run: npm ci
+
+      - name: Compilar aplicación
+        working-directory: interfaz
+        run: npm run build
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Subir aplicación compilada
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: interfaz/dist
+
+      - name: Publicar aplicación
+        id: deployment
+        uses: actions/deploy-pages@v5
