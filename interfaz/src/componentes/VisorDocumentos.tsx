@@ -9,6 +9,9 @@ import {
 
 import { extraer, fragmentar } from '../logica/adaptador'
 
+import type { AccionDocumento } from '../logica/telemetria'
+import type { Evaluador, ResultadoEvaluacion } from '../logica/evaluacion'
+
 import {
   TIEMPO_MINIMO_LECTURA_MS,
   TOLERANCIA_SCROLL_PX
@@ -39,7 +42,9 @@ import {
 interface Props {
   documento: Documento
   titulo: string
-  aprobar: () => void
+  aprobar: (resultado?: ResultadoEvaluacion) => void
+  evaluador?: Evaluador
+  registrarEvento?: (accion: AccionDocumento) => void
 }
 
 interface Borrador {
@@ -59,7 +64,13 @@ interface RangoSeleccionado {
 // COMPONENTE PRINCIPAL
 // ==================================================
 
-export default function VisorDocumentos({ documento, titulo, aprobar }: Props) {
+export default function VisorDocumentos({
+  documento,
+  titulo,
+  aprobar,
+  evaluador,
+  registrarEvento
+}: Props) {
 
   // Referencias para sincronizar los documentos.
   const izquierda = useRef<HTMLDivElement>(null)
@@ -80,10 +91,13 @@ export default function VisorDocumentos({ documento, titulo, aprobar }: Props) {
   // Control del tiempo y de la aprobación.
   const inicioLectura = useRef<number | null>(null)
   const aprobacionEnCurso = useRef(false)
+  // Evitamos registrar varias veces un mismo evento.
+  const aperturaRegistrada = useRef(false)
+  const finalRegistrado = useRef(false)
 
-// Condiciones de lectura del documento.
-const [finalAlcanzado, setFinalAlcanzado] = useState(false)
-const [tiempoCumplido, setTiempoCumplido] = useState(false)
+  // Condiciones de lectura del documento.
+  const [finalAlcanzado, setFinalAlcanzado] = useState(false)
+  const [tiempoCumplido, setTiempoCumplido] = useState(false)
 
   // Estados de revisión.
   const [seleccion, setSeleccion] = useState<string | null>(null)
@@ -222,6 +236,18 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
         action: accion
       })
     )
+
+    // Solo registramos decisiones válidas del estudio.
+    if (evaluador && registrarEvento) {
+      registrarEvento({
+        evento: accion === 'aceptado' ? 'span_aceptado' : 'span_rechazado',
+        span: spanOriginal.id,
+        tipo: accion === 'aceptado' ? spanOriginal.type : (span?.type ?? spanOriginal.type),
+        correcto: accion === 'aceptado'
+          ? evaluador.aceptar(spanOriginal.id)
+          : evaluador.rechazar(spanOriginal.id)
+      })
+    }
   }
 
   // ==================================================
@@ -255,6 +281,10 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
           actualizarAnadido(anteriores, candidato)
         )
 
+        // Un añadido editado puede llegar a coincidir con una omisión.
+        // No crea un evento de edición de propuesta del simulador.
+        evaluador?.marcar(candidato)
+
       } else {
 
         setDecisiones(anteriores =>
@@ -269,6 +299,15 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
             }
           })
         )
+
+        if (evaluador && registrarEvento) {
+          registrarEvento({
+            evento: 'span_editado',
+            span: candidato.id,
+            tipo: candidato.type,
+            correcto: evaluador.editar(candidato.id, candidato)
+          })
+        }
       }
     }
 
@@ -320,6 +359,21 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
     setEsperandoSeleccion(false)
     setSeleccion(id)
     setErrorAccion('')
+
+    // Solo registramos la apertura de propuestas del simulador.
+    const original = documento.propuesta.spans.find(
+      propuesta => propuesta.id === id
+    )
+
+    if (original) {
+      const propuestaActual = obtenerSpan(original, decisiones)
+
+      registrarEvento?.({
+        evento: 'span_abierto',
+        span: original.id,
+        tipo: propuestaActual.type
+      })
+    }
   }
 
   function cerrarPanel() {
@@ -413,6 +467,14 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
 
     setAnadidos(anteriores => [...anteriores, nuevo])
 
+    if (evaluador && registrarEvento) {
+      registrarEvento({
+        evento: 'no_detectado_marcado',
+        tipo: nuevo.type,
+        correcto: evaluador.marcar(nuevo)
+      })
+    }
+
     setCreando(false)
     setBorrador(null)
     setSeleccion(id)
@@ -499,8 +561,8 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
   }
 
   function seleccionarTexto(
-  evento: MouseEvent<HTMLDivElement>,
-  desidentificado: boolean
+    evento: MouseEvent<HTMLDivElement>,
+    desidentificado: boolean
   ) {
 
     const seleccionTexto = window.getSelection()
@@ -610,6 +672,22 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
   }
 
   // ==================================================
+  // REGISTRO DE APERTURA DEL DOCUMENTO
+  // ==================================================
+
+  useLayoutEffect(() => {
+
+    if (aperturaRegistrada.current) return
+
+    aperturaRegistrada.current = true
+
+    registrarEvento?.({
+      evento: 'doc_abierto'
+    })
+
+  }, [registrarEvento])
+
+  // ==================================================
   // TIEMPO MÍNIMO DE LECTURA
   // ==================================================
 
@@ -637,6 +715,20 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
   // ==================================================
   // COMPROBACIÓN DEL FINAL DE LECTURA
   // ==================================================
+
+  function marcarFinalAlcanzado() {
+
+    // Solo registramos la primera vez que se alcanza el final.
+    if (finalRegistrado.current) return
+
+    finalRegistrado.current = true
+
+    registrarEvento?.({
+      evento: 'final_alcanzado'
+    })
+
+    setFinalAlcanzado(true)
+  }
 
   function estaAlFinal(panel: HTMLDivElement): boolean {
 
@@ -666,7 +758,7 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
 
     if (originalCompleto && propuestaCompleta) {
 
-      setFinalAlcanzado(true)
+      marcarFinalAlcanzado()
 
       return
     }
@@ -678,7 +770,7 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
     // Comprobamos si ambos visores han llegado al final.
     if (estaAlFinal(original) && estaAlFinal(propuesta)) {
 
-      setFinalAlcanzado(true)
+      marcarFinalAlcanzado()
 
     }
   }
@@ -1421,8 +1513,17 @@ const [tiempoCumplido, setTiempoCumplido] = useState(false)
 
             aprobacionEnCurso.current = true
 
-            // Pasamos directamente al siguiente documento.
-            aprobar()
+            // Registramos la aprobación antes de cambiar de documento.
+            registrarEvento?.({
+              evento: 'aprobado'
+            })
+
+            // Las vistas ya incluyen la edición válida pendiente, si existe.
+            // setState es asíncrono: no debemos usar las decisiones antiguas.
+            const resultado = evaluador?.resumir(decisionesVista, anadidosVista)
+
+            // Pasamos únicamente los agregados, nunca el contenido revisado.
+            aprobar(resultado)
 
           }}
         >

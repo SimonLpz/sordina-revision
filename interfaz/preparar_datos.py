@@ -12,6 +12,7 @@ def main():
     manifiesto = REPO / 'simulador' / 'bloques.json'
     documentos = REPO / 'corpus' / 'documentos'
     propuestas = REPO / 'simulador' / 'propuestas'
+    errores = REPO / 'simulador' / 'errores'
     datos = json.loads(manifiesto.read_text(encoding='utf-8-sig'))
     bloques = datos['bloques']
     estudio = [doc for bloque in bloques for doc in bloque]
@@ -24,8 +25,8 @@ def main():
         if len({(int(doc[1:]) - 1) // 4 for doc in bloque}) != 6:
             raise ValueError('Un bloque no contiene un documento de cada profesional.')
     archivos = [(manifiesto, DESTINO / 'bloques.json')]
-    # Solo copia estudio y práctica. Los registros de errores y la verdad no
-    # se publican en esta fase: todavía no existe el módulo de evaluación.
+    recuentos = {}
+    # Copia los 24 documentos del estudio y los dos de práctica.
     for doc in estudio + datos['practica']:
         original = documentos / f'{doc}.txt'
         propuesta = propuestas / f'{doc}.propuesta.json'
@@ -40,6 +41,23 @@ def main():
             if not anterior <= s['start'] < s['end'] <= len(texto):
                 raise ValueError(f'{doc}: intervalo inválido.')
             anterior = s['end']
+        # Solo los errores del estudio: ni práctica, ni reserva, ni verdad.json.
+        if doc in estudio:
+            archivo_error = errores / f'{doc}.errores.json'
+            e = json.loads(archivo_error.read_text(encoding='utf-8-sig'))
+            if e['document_id'] != doc or e['uso'] != 'estudio':
+                raise ValueError(f'{doc}: registro de errores incompatible.')
+            for campo in ('omisiones', 'falsos_positivos', 'limites_incorrectos'):
+                if not isinstance(e.get(campo), list):
+                    raise ValueError(f'{doc}: registro de errores incompleto.')
+            recuentos[doc] = tuple(len(e[campo]) for campo in
+                                   ('omisiones', 'falsos_positivos', 'limites_incorrectos'))
+            archivos.append((archivo_error, DESTINO / 'errores' / archivo_error.name))
+    # Configuración fija del experimento: 6 omisiones, 3 FP y 2 límites por bloque.
+    for bloque in bloques:
+        totales = tuple(sum(recuentos[doc][i] for doc in bloque) for i in range(3))
+        if totales != (6, 3, 2):
+            raise ValueError('Los errores no respetan la distribución del estudio.')
     # Comprueba todas las entradas antes de copiar.
     for origen, _ in archivos:
         if not origen.is_file():

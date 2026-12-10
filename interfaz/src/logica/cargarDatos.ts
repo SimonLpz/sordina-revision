@@ -19,3 +19,9 @@ export async function cargarDocumento(id: string, signal?: AbortSignal) {
   ])
   return adaptarPropuesta(id, texto as string, propuesta)
 }
+
+// Cargamos solo los errores de los documentos experimentales.
+export async function cargarErrores(id: string, signal?: AbortSignal): Promise<unknown> {
+  if (!/^v(0[1-9]|1[0-9]|2[0-4])$/.test(id)) throw new Error('Documento de estudio no válido.')
+  return leer(`errores/${id}.errores.json`, true, signal)
+}

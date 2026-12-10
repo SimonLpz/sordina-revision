@@ -1,398 +1,212 @@
 import { useEffect, useRef, useState } from 'react'
-
 import Cabecera from './componentes/Cabecera'
 import InicioSesion from './componentes/InicioSesion'
 import Instrucciones from './componentes/Instrucciones'
 import VisorDocumentos from './componentes/VisorDocumentos'
 import FinPractica from './componentes/FinPractica'
 import FinEstudio from './componentes/FinEstudio'
-
-import { cargarDocumento, cargarManifiesto } from './logica/cargarDatos'
+import { cargarDocumento, cargarManifiesto, cargarErrores } from './logica/cargarDatos'
 import { ordenarEstudio } from './logica/sesion'
-
+import { crearTelemetria, type Telemetria, type AccionDocumento } from './logica/telemetria'
+import { VERSION_INTERFAZ, VERSION_CORPUS } from './logica/configuracion'
+import { crearEvaluador, type Evaluador, type ResultadoEvaluacion } from './logica/evaluacion'
+import { calcularMetricas, type MetricasDocumento } from './logica/metricas'
 import type { Documento, Modo } from './tipos'
-
-
-// ==================================================
-// PANTALLAS DE LA APLICACIÓN
-// ==================================================
 
 type Pantalla = 'inicio' | 'instrucciones' | 'practica' | 'estudio'
 
-
-// ==================================================
-// COMPONENTE PRINCIPAL
-// ==================================================
-
 export default function App() {
-
-  // Estados generales.
   const [modo, setModo] = useState<Modo>('estudio')
   const [pantalla, setPantalla] = useState<Pantalla>('inicio')
   const [codigo, setCodigo] = useState('')
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
-
-  // Documentos de práctica.
   const [documentosPractica, setDocumentosPractica] = useState<Documento[]>([])
   const [indicePractica, setIndicePractica] = useState(0)
-
-  // Documentos del estudio.
   const [documentosEstudio, setDocumentosEstudio] = useState<Documento[]>([])
   const [indiceEstudio, setIndiceEstudio] = useState(0)
 
-  // Control de las peticiones de carga.
   const peticion = useRef<AbortController | null>(null)
-
-  // Orden de los bloques del estudio.
   const plan = useRef<string[][]>([])
+  const telemetria = useRef<Telemetria | null>(null)
+
+  // Evaluadores y agregados exclusivos de la sesión actual.
+  const evaluadores = useRef(new Map<string, Evaluador>())
+  const metricas = useRef<MetricasDocumento[]>([])
 
   useEffect(() => () => peticion.current?.abort(), [])
 
-
   // ==================================================
-  // VOLVER AL INICIO
+  // INICIO Y LIMPIEZA DE SESIÓN
   // ==================================================
 
   function volver() {
-
     peticion.current?.abort()
     peticion.current = null
-
-    // Reiniciamos los datos de sesión.
     setCodigo('')
-
-    // Reiniciamos la práctica.
     setDocumentosPractica([])
     setIndicePractica(0)
-
-    // Reiniciamos el estudio.
     setDocumentosEstudio([])
     setIndiceEstudio(0)
-
     plan.current = []
-
+    telemetria.current?.limpiar()
+    telemetria.current = null
+    evaluadores.current.clear()
+    metricas.current = []
     setCargando(false)
     setError('')
     setPantalla('inicio')
   }
 
+  function iniciarSesion(valor: string) {
+    if (modo === 'estudio') {
+      // Conservamos el formato provisional ya utilizado en la fase 5.2.
+      if (!/^[A-Za-z0-9]{4,16}$/.test(valor)) {
+        window.alert('Introduce un código de sesión válido.')
+        return
+      }
+      telemetria.current = crearTelemetria(valor, VERSION_INTERFAZ, VERSION_CORPUS)
+      metricas.current = []
+      evaluadores.current.clear()
+    }
+    setCodigo(valor)
+    setPantalla('instrucciones')
+  }
 
   // ==================================================
-  // INICIAR LA PRÁCTICA
+  // PRÁCTICA
   // ==================================================
 
   async function empezar() {
-
     if (peticion.current) return
-
     const controlador = new AbortController()
-
     peticion.current = controlador
-
     setCargando(true)
     setError('')
-
     try {
-
-      // Cargamos la distribución de los documentos.
-      const manifiesto = await cargarManifiesto(
-        controlador.signal
-      )
-
-      // Cargamos los dos documentos de práctica.
-      const documentos = await Promise.all(
-
-        manifiesto.practica.map(id =>
-          cargarDocumento(id, controlador.signal)
-        )
-
-      )
-
+      const manifiesto = await cargarManifiesto(controlador.signal)
+      const documentos = await Promise.all(manifiesto.practica.map(id => cargarDocumento(id, controlador.signal)))
       if (controlador.signal.aborted) return
-
-      // Calculamos el orden del estudio mediante el código.
       plan.current = ordenarEstudio(manifiesto, codigo)
-
-      // Iniciamos la práctica.
       setDocumentosPractica(documentos)
       setIndicePractica(0)
       setPantalla('practica')
-
     } catch (e) {
-
-      if (!controlador.signal.aborted) {
-
-        setError(
-          e instanceof Error
-            ? e.message
-            : 'Error al cargar los datos.'
-        )
-
-      }
-
+      if (!controlador.signal.aborted) setError(e instanceof Error ? e.message : 'Error al cargar los datos.')
     } finally {
-
       if (peticion.current === controlador) {
-
         peticion.current = null
         setCargando(false)
-
       }
-
     }
   }
 
-
-  // ==================================================
-  // APROBAR UN DOCUMENTO DE PRÁCTICA
-  // ==================================================
-
   function avanzarPractica() {
-
-    setIndicePractica(actual => {
-
-      if (
-        actual !== indicePractica ||
-        actual >= documentosPractica.length
-      ) {
-        return actual
-      }
-
-      return actual + 1
-
-    })
+    setIndicePractica(actual => actual !== indicePractica || actual >= documentosPractica.length ? actual : actual + 1)
   }
 
-
   // ==================================================
-  // COMENZAR EL ESTUDIO
+  // CARGA DEL ESTUDIO Y DE SUS ERRORES
   // ==================================================
 
   async function comenzarEstudio() {
-
     if (peticion.current) return
-
-    // Comprobamos la estructura de los bloques.
-    if (
-      plan.current.length !== 4 ||
-      plan.current.some(bloque => bloque.length !== 6)
-    ) {
-
+    if (plan.current.length !== 4 || plan.current.some(bloque => bloque.length !== 6)) {
       setError('La distribución de los bloques no es válida.')
       return
-
     }
-
-    // Convertimos los cuatro bloques en una lista ordenada.
     const orden = plan.current.flat()
-
-    // Comprobamos que no existan documentos repetidos.
     if (new Set(orden).size !== 24) {
-
       setError('Existen documentos repetidos en el estudio.')
       return
-
     }
-
-    // Comprobamos que no se incluyan documentos de práctica.
     if (orden.some(id => documentosPractica.some(d => d.id === id))) {
-
       setError('El estudio contiene documentos de práctica.')
       return
-
+    }
+    if (!telemetria.current) {
+      setError('No se ha iniciado correctamente la sesión.')
+      return
     }
 
-    // Preparamos la carga de los documentos.
     const controlador = new AbortController()
-
     peticion.current = controlador
-
     setCargando(true)
     setError('')
-
     try {
-
-      // Cargamos los 24 documentos antes de comenzar.
-      const documentos = await Promise.all(
-
-        orden.map(id =>
-          cargarDocumento(id, controlador.signal)
-        )
-
-      )
-
+      // Cargamos y validamos todo antes del primer documento, sin pausas entre documentos.
+      const datos = await Promise.all(orden.map(async id => {
+        const [documento, errores] = await Promise.all([
+          cargarDocumento(id, controlador.signal),
+          cargarErrores(id, controlador.signal)
+        ])
+        return { documento, evaluador: crearEvaluador(documento, errores) }
+      }))
       if (controlador.signal.aborted) return
-
-      // Iniciamos el estudio desde el primer documento.
-      setDocumentosEstudio(documentos)
+      evaluadores.current = new Map(datos.map(d => [d.documento.id, d.evaluador]))
+      setDocumentosEstudio(datos.map(d => d.documento))
       setIndiceEstudio(0)
       setPantalla('estudio')
-
     } catch (e) {
-
-      if (!controlador.signal.aborted) {
-
-        setError(
-          e instanceof Error
-            ? e.message
-            : 'Error al cargar los documentos del estudio.'
-        )
-
-      }
-
+      if (!controlador.signal.aborted) setError(e instanceof Error ? e.message : 'Error al cargar los documentos del estudio.')
     } finally {
-
       if (peticion.current === controlador) {
-
         peticion.current = null
         setCargando(false)
-
       }
-
     }
   }
 
-
   // ==================================================
-  // APROBAR UN DOCUMENTO DEL ESTUDIO
-  // ==================================================
-
-  function avanzarEstudio() {
-
-    setIndiceEstudio(actual => {
-
-      // Evitamos procesar dos veces la misma aprobación.
-      if (
-        actual !== indiceEstudio ||
-        actual >= documentosEstudio.length
-      ) {
-        return actual
-      }
-
-      return actual + 1
-
-    })
-  }
-
-
-  // ==================================================
-  // DOCUMENTOS ACTUALES
+  // REGISTRO Y AGREGADOS POR DOCUMENTO
   // ==================================================
 
   const documentoPractica = documentosPractica[indicePractica]
-
   const documentoEstudio = documentosEstudio[indiceEstudio]
+  const practicaFinalizada = documentosPractica.length > 0 && indicePractica >= documentosPractica.length
+  const estudioFinalizado = documentosEstudio.length > 0 && indiceEstudio >= documentosEstudio.length
 
-  const practicaFinalizada =
-    documentosPractica.length > 0 &&
-    indicePractica >= documentosPractica.length
+  function registrarEventoEstudio(accion: AccionDocumento) {
+    if (modo !== 'estudio' || !telemetria.current || !documentoEstudio) return
+    const posicion = indiceEstudio + 1
+    telemetria.current.registrar({ ...accion, doc: documentoEstudio.id, posicion, bloque: Math.ceil(posicion / 6) })
+  }
 
-  const estudioFinalizado =
-    documentosEstudio.length > 0 &&
-    indiceEstudio >= documentosEstudio.length
-
+  function avanzarEstudio(resultado?: ResultadoEvaluacion) {
+    if (!resultado || !telemetria.current || !documentoEstudio) {
+      throw new Error('No se ha obtenido la evaluación del documento.')
+    }
+    const posicion = indiceEstudio + 1
+    // Una sola fila por documento y posición.
+    if (metricas.current.some(m => m.posicion === posicion)) return
+    const fila = calcularMetricas(
+      telemetria.current.obtenerEventos(), codigo, documentoEstudio.id,
+      posicion, Math.ceil(posicion / 6), resultado
+    )
+    metricas.current.push(fila)
+    // Descartamos el evaluador utilizado. No guardamos las decisiones ni los textos revisados.
+    evaluadores.current.delete(documentoEstudio.id)
+    setIndiceEstudio(actual => actual !== indiceEstudio || actual >= documentosEstudio.length ? actual : actual + 1)
+  }
 
   // ==================================================
-  // INTERFAZ VISUAL
+  // INTERFAZ
   // ==================================================
 
-  return (
-
-    <>
-
-      {/* CABECERA GENERAL */}
-
-      <Cabecera
-        modo={modo}
-        bloqueado={pantalla !== 'inicio'}
-        cambiarModo={() => setModo(m =>
-          m === 'estudio' ? 'libre' : 'estudio'
-        )}
-      />
-
-
-      {/* PANTALLA DE INICIO */}
-
-      {pantalla === 'inicio' && (
-
-        <InicioSesion
-          key={modo}
-          modo={modo}
-          iniciar={valor => {
-            setCodigo(valor)
-            setPantalla('instrucciones')
-          }}
-        />
-
-      )}
-
-
-      {/* PANTALLA DE INSTRUCCIONES */}
-
-      {pantalla === 'instrucciones' && (
-
-        <Instrucciones
-          empezar={empezar}
-          volver={volver}
-          cargando={cargando}
-          error={error}
-        />
-
-      )}
-
-
-      {/* DOCUMENTOS DE PRÁCTICA */}
-
-      {pantalla === 'practica' && documentoPractica && (
-
-        <VisorDocumentos
-          key={documentoPractica.id}
-          documento={documentoPractica}
-          titulo={`Práctica ${indicePractica + 1} de ${documentosPractica.length}`}
-          aprobar={avanzarPractica}
-        />
-
-      )}
-
-
-      {/* PRÁCTICA FINALIZADA */}
-
-      {pantalla === 'practica' && practicaFinalizada && (
-
-        <FinPractica
-          comenzar={comenzarEstudio}
-          volver={volver}
-          cargando={cargando}
-          error={error}
-        />
-
-      )}
-
-
-      {/* DOCUMENTOS DEL ESTUDIO */}
-
-      {pantalla === 'estudio' && documentoEstudio && (
-
-        <VisorDocumentos
-          key={documentoEstudio.id}
-          documento={documentoEstudio}
-          titulo={`Documento ${indiceEstudio + 1} de ${documentosEstudio.length}`}
-          aprobar={avanzarEstudio}
-        />
-
-      )}
-
-
-      {/* ESTUDIO FINALIZADO */}
-
-      {pantalla === 'estudio' && estudioFinalizado && (
-
-        <FinEstudio volver={volver} />
-
-      )}
-
-    </>
-
-  )
+  return <>
+    <Cabecera modo={modo} bloqueado={pantalla !== 'inicio'} cambiarModo={() => setModo(m => m === 'estudio' ? 'libre' : 'estudio')} />
+    {pantalla === 'inicio' && <InicioSesion key={modo} modo={modo} iniciar={iniciarSesion} />}
+    {pantalla === 'instrucciones' && <Instrucciones empezar={empezar} volver={volver} cargando={cargando} error={error} />}
+    {pantalla === 'practica' && documentoPractica && <VisorDocumentos
+      key={documentoPractica.id} documento={documentoPractica}
+      titulo={`Práctica ${indicePractica + 1} de ${documentosPractica.length}`} aprobar={avanzarPractica}
+    />}
+    {pantalla === 'practica' && practicaFinalizada && <FinPractica comenzar={comenzarEstudio} volver={volver} cargando={cargando} error={error} />}
+    {pantalla === 'estudio' && documentoEstudio && <VisorDocumentos
+      key={documentoEstudio.id} documento={documentoEstudio}
+      titulo={`Documento ${indiceEstudio + 1} de ${documentosEstudio.length}`} aprobar={avanzarEstudio}
+      registrarEvento={registrarEventoEstudio} evaluador={evaluadores.current.get(documentoEstudio.id)}
+    />}
+    {pantalla === 'estudio' && estudioFinalizado && <FinEstudio volver={volver} />}
+  </>
 }
