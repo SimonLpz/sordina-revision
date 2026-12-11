@@ -4,16 +4,17 @@ import InicioSesion from './componentes/InicioSesion'
 import Instrucciones from './componentes/Instrucciones'
 import VisorDocumentos from './componentes/VisorDocumentos'
 import FinPractica from './componentes/FinPractica'
-import FinEstudio from './componentes/FinEstudio'
+import FinEstudio, { FinSesion } from './componentes/FinEstudio'
 import { cargarDocumento, cargarManifiesto, cargarErrores } from './logica/cargarDatos'
 import { ordenarEstudio } from './logica/sesion'
 import { crearTelemetria, type Telemetria, type AccionDocumento } from './logica/telemetria'
 import { VERSION_INTERFAZ, VERSION_CORPUS } from './logica/configuracion'
 import { crearEvaluador, type Evaluador, type ResultadoEvaluacion } from './logica/evaluacion'
 import { calcularMetricas, type MetricasDocumento } from './logica/metricas'
+import { exportarRegistros, limpiarDescargas, type TipoExportacion } from './logica/exportacion'
 import type { Documento, Modo } from './tipos'
 
-type Pantalla = 'inicio' | 'instrucciones' | 'practica' | 'estudio'
+type Pantalla = 'inicio' | 'instrucciones' | 'practica' | 'estudio' | 'fin'
 
 export default function App() {
   const [modo, setModo] = useState<Modo>('estudio')
@@ -36,11 +37,26 @@ export default function App() {
 
   useEffect(() => () => peticion.current?.abort(), [])
 
+  // Protege los registros desde el inicio del estudio hasta acabar.
+  // El navegador decide si muestra la advertencia y su texto.
+  useEffect(() => {
+    if (pantalla !== 'estudio') return
+
+    function advertirSalida(evento: BeforeUnloadEvent) {
+      evento.preventDefault()
+      evento.returnValue = ''
+    }
+
+    window.addEventListener('beforeunload', advertirSalida)
+    return () => window.removeEventListener('beforeunload', advertirSalida)
+  }, [pantalla])
+
   // ==================================================
   // INICIO Y LIMPIEZA DE SESIÓN
   // ==================================================
 
-  function volver() {
+  function limpiarSesion() {
+    limpiarDescargas()
     peticion.current?.abort()
     peticion.current = null
     setCodigo('')
@@ -55,7 +71,16 @@ export default function App() {
     metricas.current = []
     setCargando(false)
     setError('')
+  }
+
+  function volver() {
+    limpiarSesion()
     setPantalla('inicio')
+  }
+
+  function acabarEstudio() {
+    limpiarSesion()
+    setPantalla('fin')
   }
 
   function iniciarSesion(valor: string) {
@@ -190,6 +215,17 @@ export default function App() {
   }
 
   // ==================================================
+  // EXPORTACIÓN LOCAL
+  // ==================================================
+
+  function exportarEstudio(tipo: TipoExportacion) {
+    if (!estudioFinalizado || !telemetria.current) {
+      throw new Error('La sesión no está completa.')
+    }
+    exportarRegistros(codigo, telemetria.current.obtenerEventos(), metricas.current, tipo)
+  }
+
+  // ==================================================
   // INTERFAZ
   // ==================================================
 
@@ -207,6 +243,7 @@ export default function App() {
       titulo={`Documento ${indiceEstudio + 1} de ${documentosEstudio.length}`} aprobar={avanzarEstudio}
       registrarEvento={registrarEventoEstudio} evaluador={evaluadores.current.get(documentoEstudio.id)}
     />}
-    {pantalla === 'estudio' && estudioFinalizado && <FinEstudio volver={volver} />}
+    {pantalla === 'estudio' && estudioFinalizado && <FinEstudio exportar={exportarEstudio} acabar={acabarEstudio} />}
+    {pantalla === 'fin' && <FinSesion volver={volver} />}
   </>
 }
