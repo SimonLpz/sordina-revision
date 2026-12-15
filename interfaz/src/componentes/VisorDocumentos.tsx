@@ -11,6 +11,7 @@ import { extraer, fragmentar } from '../logica/adaptador'
 
 import type { AccionDocumento } from '../logica/telemetria'
 import type { Evaluador, ResultadoEvaluacion } from '../logica/evaluacion'
+import { cumpleCriterioLectura } from '../logica/modoLibre'
 
 import {
   TIEMPO_MINIMO_LECTURA_MS,
@@ -45,6 +46,12 @@ interface Props {
   aprobar: (resultado?: ResultadoEvaluacion) => void
   evaluador?: Evaluador
   registrarEvento?: (accion: AccionDocumento) => void
+  // Solo se proporciona en el modo libre. No se modifican las llamadas del estudio.
+  navegacionLibre?: {
+    anterior?: () => void
+    siguiente?: () => void
+    volver: () => void
+  }
 }
 
 interface Borrador {
@@ -69,8 +76,11 @@ export default function VisorDocumentos({
   titulo,
   aprobar,
   evaluador,
-  registrarEvento
+  registrarEvento,
+  navegacionLibre
 }: Props) {
+
+  const esLibre = navegacionLibre !== undefined
 
   // Referencias para sincronizar los documentos.
   const izquierda = useRef<HTMLDivElement>(null)
@@ -693,6 +703,8 @@ export default function VisorDocumentos({
 
   useEffect(() => {
 
+    if (esLibre) return
+
     // Registramos el instante de inicio de la revisión.
     inicioLectura.current = performance.now()
 
@@ -741,6 +753,8 @@ export default function VisorDocumentos({
   }
 
   function comprobarFinalLectura(soloSiCabe = false) {
+
+    if (esLibre) return
 
     const original = derecha.current
     const propuesta = izquierda.current
@@ -941,6 +955,8 @@ export default function VisorDocumentos({
 
   useLayoutEffect(() => {
 
+    if (esLibre) return
+
     const observador = new ResizeObserver(() => {
 
       comprobarFinalLectura(true)
@@ -1070,18 +1086,29 @@ export default function VisorDocumentos({
   // ==================================================
 
   const puedeAprobar =
-    finalAlcanzado &&
-    tiempoCumplido &&
+    cumpleCriterioLectura(esLibre, finalAlcanzado, tiempoCumplido) &&
     !creando &&
     !esperandoSeleccion &&
-    !errorEdicion  
+    !errorEdicion
+
+  // En el modo libre, navegar descarta la revisión actual tras confirmarlo.
+  // No se guarda ningún estado de revisión al cambiar de documento.
+  function salirRevisionLibre(destino?: () => void) {
+    if (!esLibre || !destino || aprobacionEnCurso.current) return
+    const hayTrabajo = decisiones.length > 0 || anadidos.length > 0 ||
+      borrador !== null || creando || esperandoSeleccion
+    if (hayTrabajo && !window.confirm('Se descartarán los cambios de esta revisión. ¿Quieres continuar?')) return
+    aprobacionEnCurso.current = true
+    destino()
+  }
+
   // ==================================================
   // INTERFAZ VISUAL
   // ==================================================
 
   return (
 
-    <main className="revision" onClick={cerrarPanel}>
+    <main className={esLibre ? "revision revision-libre" : "revision"} onClick={cerrarPanel}>
 
       {/* CABECERA DE REVISIÓN */}
 
@@ -1478,7 +1505,9 @@ export default function VisorDocumentos({
             ? 'Completa o cancela la creación del identificador.'
             : errorEdicion
               ? 'Corrige o cancela la edición pendiente.'
-              : !finalAlcanzado
+              : esLibre
+                ? 'Puedes finalizar la revisión cuando quieras.'
+                : !finalAlcanzado
                 ? 'Desplázate hasta el final de los documentos.'
                 : !tiempoCumplido
                   ? 'Continúa revisando el documento.'
@@ -1502,11 +1531,11 @@ export default function VisorDocumentos({
             ) return
 
             // Verificamos nuevamente el tiempo transcurrido.
-            if (
+            if (!esLibre && (
               inicioLectura.current === null ||
               performance.now() - inicioLectura.current <
               TIEMPO_MINIMO_LECTURA_MS
-            ) return
+            )) return
 
             // Guardamos cualquier edición válida pendiente.
             if (!guardarEdicion()) return
@@ -1527,8 +1556,25 @@ export default function VisorDocumentos({
 
           }}
         >
-          Aprobar y enviar
+          {esLibre ? 'Finalizar revisión' : 'Aprobar y enviar'}
         </button>
+
+        {navegacionLibre && (
+          <nav className="navegacion-libre" aria-label="Navegación del modo libre">
+            <button type="button" className="boton secundario" disabled={!navegacionLibre.anterior}
+              onClick={e => { e.stopPropagation(); salirRevisionLibre(navegacionLibre.anterior) }}>
+              ← Anterior
+            </button>
+            <button type="button" className="boton secundario"
+              onClick={e => { e.stopPropagation(); salirRevisionLibre(navegacionLibre.volver) }}>
+              Volver al selector
+            </button>
+            <button type="button" className="boton secundario" disabled={!navegacionLibre.siguiente}
+              onClick={e => { e.stopPropagation(); salirRevisionLibre(navegacionLibre.siguiente) }}>
+              Siguiente →
+            </button>
+          </nav>
+        )}
 
       </div>
 

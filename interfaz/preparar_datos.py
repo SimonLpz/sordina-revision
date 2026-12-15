@@ -26,8 +26,8 @@ def main():
             raise ValueError('Un bloque no contiene un documento de cada profesional.')
     archivos = [(manifiesto, DESTINO / 'bloques.json')]
     recuentos = {}
-    # Copia los 24 documentos del estudio y los dos de práctica.
-    for doc in estudio + datos['practica']:
+    # Copia los 30 documentos: estudio, práctica y reserva (modo libre).
+    for doc in estudio + datos['practica'] + datos['reserva']:
         original = documentos / f'{doc}.txt'
         propuesta = propuestas / f'{doc}.propuesta.json'
         archivos += [(original, DESTINO / 'documentos' / original.name),

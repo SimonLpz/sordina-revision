@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Cabecera from './componentes/Cabecera'
+import ModoLibre from './componentes/ModoLibre'
 import InicioSesion from './componentes/InicioSesion'
 import Instrucciones from './componentes/Instrucciones'
 import VisorDocumentos from './componentes/VisorDocumentos'
@@ -228,6 +229,11 @@ export default function App() {
   // ==================================================
   // INTERFAZ
   // ==================================================
+
+  // El modo libre tiene su propio estado y no comparte la sesión experimental.
+  if (modo === 'libre') {
+    return <ModoLibre volverEstudio={() => setModo('estudio')} />
+  }
 
   return <>
     <Cabecera modo={modo} bloqueado={pantalla !== 'inicio'} cambiarModo={() => setModo(m => m === 'estudio' ? 'libre' : 'estudio')} />
