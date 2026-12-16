@@ -8,6 +8,7 @@ import {
 } from 'react'
 
 import { extraer, fragmentar } from '../logica/adaptador'
+import PanelAnimado from './PanelAnimado'
 
 import type { AccionDocumento } from '../logica/telemetria'
 import type { Evaluador, ResultadoEvaluacion } from '../logica/evaluacion'
@@ -1143,9 +1144,7 @@ export default function VisorDocumentos({
 
         {/* PANEL LATERAL */}
 
-        {(span || creando) && (
-
-          <aside className="panel-lateral" onClick={e => e.stopPropagation()}>
+        <PanelAnimado visible={!!span || creando}>
 
             <section className="panel-tarjeta">
 
@@ -1393,9 +1392,7 @@ export default function VisorDocumentos({
 
             </section>
 
-          </aside>
-
-        )}
+          </PanelAnimado>
 
         {/* DOCUMENTO DESIDENTIFICADO */}
 

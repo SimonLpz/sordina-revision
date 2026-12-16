@@ -1,0 +1,47 @@
+name: Pruebas SORDINA
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validacion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: interfaz/package-lock.json
+      - name: Pruebas del corpus y simulador
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Pruebas de preparación de datos
+        working-directory: interfaz
+        run: python -m unittest discover -s tests -p 'test_preparar_datos.py' -v
+      - name: Preparar datos estáticos
+        working-directory: interfaz
+        run: python preparar_datos.py
+      - name: Instalar dependencias
+        working-directory: interfaz
+        run: npm ci
+      - name: Pruebas unitarias TypeScript y fixture de canarios
+        working-directory: interfaz
+        run: node scripts/probar-unitarias.cjs
+      - name: Compilar producción
+        working-directory: interfaz
+        run: npm run build
+      - name: Instalar navegador de pruebas
+        working-directory: interfaz
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas de navegador y privacidad
+        working-directory: interfaz
+        run: npx playwright test --config=playwright.config.cjs

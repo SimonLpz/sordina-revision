@@ -58,14 +58,8 @@ export default function FinPractica({
 
       <div className="acciones">
 
-        <button
-          className="boton secundario"
-          onClick={volver}
-        >
-          Volver al inicio (desarrollo)
-        </button>
 
-        <button
+        <button aria-busy={cargando}
           className="boton"
           onClick={comenzar}
           disabled={cargando}

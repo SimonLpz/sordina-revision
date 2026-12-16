@@ -65,7 +65,8 @@ input::placeholder { color: #62676d; font-style: italic; }
 .tipo-NOMBRE { --tipo: #c479d6; }.tipo-EDAD { --tipo: #70a638; }.tipo-CENTRO { --tipo: #d3a82b; }.tipo-LOCALIDAD { --tipo: #e85c5c; }.tipo-FECHA { --tipo: #2da9df; }.tipo-PROFESION { --tipo: #d77b32; }.tipo-CONTACTO { --tipo: #31ac94; }.tipo-ID { --tipo: #9180d4; }
 .panel-lateral { background: var(--gris); border-radius: 0 0 2rem 0; padding: 1rem; min-height: 0; overflow-y: auto; }
 .panel-tarjeta { position: relative; background: white; border-radius: 1.6rem; padding: 1.6rem .9rem 1rem; display: grid; gap: .7rem; margin-top: 4rem; }
-.panel-tarjeta h2 { justify-self: center; margin: 0; background: var(--tipo); color: #ffff; border-radius: .6rem; padding: .6rem .9rem; font-size: 1rem; }
+.panel-tarjeta h2 { justify-self: center; margin: 0; background: var(--tipo); color: #141414; border-radius: .6rem; padding: .6rem .9rem; font-size: 1rem; }
+.panel-tarjeta h2.tipo-nuevo { color: #ffffff; }
 .cerrar-panel { position: absolute; right: .6rem; top: .25rem; border: 0; background: transparent; font-size: 1.6rem; line-height: 1; min-width: 30px; min-height: 30px; }
 .panel-tarjeta label { display: grid; gap: .2rem; font-size: .85rem; font-weight: 650; min-width: 0; }
 .panel-tarjeta input { background: #e5e5e5; padding: .4rem .5rem; font-weight: 400; }
@@ -91,6 +92,7 @@ input::placeholder { color: #62676d; font-style: italic; }
 .entidad { cursor: pointer; }
 .visor.seleccionando, .visor.seleccionando .entidad { cursor: text; user-select: text; }
 .visor.seleccionando ::selection { background: #b7d6ff; color: #141414; }
+.visor { white-space: pre-wrap; }
 /* Mensajes de error */
 .error-edicion { color: #a71919; font-size: .85rem; font-weight: 650; text-align: center; margin: .4rem 0; }
 /* Cancelación de la edición */

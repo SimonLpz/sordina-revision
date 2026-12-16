@@ -19,6 +19,7 @@ type Pantalla = 'inicio' | 'instrucciones' | 'practica' | 'estudio' | 'fin'
 
 export default function App() {
   const [modo, setModo] = useState<Modo>('estudio')
+  const animarInterruptor = useRef(false)
   const [pantalla, setPantalla] = useState<Pantalla>('inicio')
   const [codigo, setCodigo] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -232,11 +233,11 @@ export default function App() {
 
   // El modo libre tiene su propio estado y no comparte la sesión experimental.
   if (modo === 'libre') {
-    return <ModoLibre volverEstudio={() => setModo('estudio')} />
+    return <ModoLibre volverEstudio={() => { animarInterruptor.current = true; setModo('estudio') }} />
   }
 
   return <>
-    <Cabecera modo={modo} bloqueado={pantalla !== 'inicio'} cambiarModo={() => setModo(m => m === 'estudio' ? 'libre' : 'estudio')} />
+    <Cabecera modo={modo} animar={animarInterruptor.current} bloqueado={pantalla !== 'inicio'} cambiarModo={() => setModo(m => m === 'estudio' ? 'libre' : 'estudio')} />
     {pantalla === 'inicio' && <InicioSesion key={modo} modo={modo} iniciar={iniciarSesion} />}
     {pantalla === 'instrucciones' && <Instrucciones empezar={empezar} volver={volver} cargando={cargando} error={error} />}
     {pantalla === 'practica' && documentoPractica && <VisorDocumentos

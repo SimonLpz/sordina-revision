@@ -1,0 +1,63 @@
+/* Fase 9.3 — Animaciones de SORDINA */
+
+/* Interruptor Estudio / Libre */
+.selector-modo .interruptor { justify-content: flex-start; flex-shrink: 0; }
+.selector-modo .interruptor > span { flex-shrink: 0; transform: translateX(1.7rem); }
+.selector-modo.libre .interruptor > span { transform: translateX(0); }
+.selector-modo.animar-interruptor.estudio .interruptor { animation: sordina-fondo-estudio 220ms ease-out; }
+.selector-modo.animar-interruptor.libre .interruptor { animation: sordina-fondo-libre 220ms ease-out; }
+.selector-modo.animar-interruptor.estudio .interruptor > span { animation: sordina-interruptor-estudio 220ms ease-out; }
+.selector-modo.animar-interruptor.libre .interruptor > span { animation: sordina-interruptor-libre 220ms ease-out; }
+
+@keyframes sordina-interruptor-estudio { from { transform: translateX(0); } to { transform: translateX(1.7rem); } }
+@keyframes sordina-interruptor-libre { from { transform: translateX(1.7rem); } to { transform: translateX(0); } }
+@keyframes sordina-fondo-estudio { from { background: #73706d; } to { background: #c2a878; } }
+@keyframes sordina-fondo-libre { from { background: #c2a878; } to { background: #73706d; } }
+
+/* Aparición y desaparición del panel lateral */
+.panel-lateral:not(.panel-saliendo) { animation: sordina-panel-entrada 180ms ease-out; }
+.panel-lateral.panel-saliendo { position: fixed; margin: 0; box-sizing: border-box; z-index: 15; pointer-events: none; animation: sordina-panel-salida 160ms ease-in both; }
+
+@keyframes sordina-panel-entrada { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes sordina-panel-salida { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+/* Indicadores de carga sin tiempos artificiales */
+.carga-navegacion { flex: 1; display: flex; align-items: center; justify-content: center; gap: .75rem; font-weight: 600; }
+.carga-navegacion::before { content: ''; width: 1.5rem; height: 1.5rem; border: 3px solid #004aad; border-right-color: transparent; border-radius: 50%; animation: sordina-carga 750ms linear infinite; }
+.boton[aria-busy="true"]::before { content: ''; display: inline-block; flex: 0 0 auto; width: 1em; height: 1em; box-sizing: border-box; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; margin-right: .55em; animation: sordina-carga 750ms linear infinite; }
+
+@keyframes sordina-carga { to { transform: rotate(360deg); } }
+
+/* Aparición del fondo gris de la cabecera */
+@keyframes cabecera-entrada { from { background-size: 0 100px; } to { background-size: 2rem 100px; } }
+
+/* Desplazamiento coordinado del panel, los visores y la cabecera */
+@media (min-width: 1100px) {
+
+  /* Cabecera: crecimiento al abrir y desplazamiento al cerrar */
+  #root { --ancho-panel: calc((100vw - 5rem) * .2727272727); background: linear-gradient(var(--gris), var(--gris)) calc(0px - var(--ancho-panel)) 0 / var(--ancho-panel) 100px no-repeat; transition: background-position 160ms ease-in; }
+  #root:has(.revision-cuerpo.con-panel) { background-position: 0 0; transition: none; animation: cabecera-entrada 180ms ease-out; }
+
+  /* Distribución y movimiento de los visores */
+  .revision, .revision:has(.con-panel) { display: grid; grid-template-columns: minmax(0, 0fr) repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto; padding-left: .5rem; transition: grid-template-columns 160ms ease-in, padding-left 160ms ease-in; }
+  .revision:has(.con-panel) { grid-template-columns: minmax(0, .75fr) repeat(2, minmax(0, 1fr)); padding-left: 0; transition: grid-template-columns 180ms ease-out, padding-left 180ms ease-out; }
+
+  .revision-cuerpo, .revision-cuerpo.con-panel { display: contents; }
+  .revision .revision-cabecera, .revision:has(.con-panel) .revision-cabecera { grid-column: 2 / 4; grid-row: 1; min-width: 0; }
+  .revision .acciones, .revision:has(.con-panel) .acciones { grid-column: 2 / 4; grid-row: 3; min-width: 0; margin-top: 0; }
+
+  .revision-cuerpo > .columna-texto { grid-row: 2; min-width: 0; }
+  .revision-cuerpo > .columna-texto:nth-last-child(2) { grid-column: 2; }
+  .revision-cuerpo > .columna-texto:last-child { grid-column: 3; }
+
+  .panel-lateral:not(.panel-saliendo) { width: var(--ancho-panel); min-width: 0; }
+}
+
+/* Accesibilidad: reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .selector-modo.animar-interruptor .interruptor, .selector-modo.animar-interruptor .interruptor > span, .panel-lateral:not(.panel-saliendo), .panel-lateral.panel-saliendo, .boton[aria-busy="true"]::before, .carga-navegacion::before { animation: none !important; }
+}
+
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+  #root, #root:has(.revision-cuerpo.con-panel), .revision, .revision:has(.con-panel) { transition: none; animation: none; }
+}

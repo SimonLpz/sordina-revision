@@ -1,0 +1,7 @@
+/* Ventana modal de exportación. No modifica los estilos del modo estudio ni libre. */
+.dialogo-exportacion { width: min(540px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; margin: auto; border: 2px solid var(--borde); border-radius: 1.7rem; background: #fff; color: #141414; padding: 1.5rem; box-shadow: 0 12px 40px #0003; }
+.dialogo-exportacion::backdrop { background: rgb(0 0 0 / 45%); }
+.dialogo-exportacion h2 { color: var(--azul); text-align: center; margin: 0 0 1rem; font-size: 1.4rem; }
+.dialogo-exportacion p { line-height: 1.5; margin: 0 0 1rem; }
+.dialogo-exportacion .acciones { margin-top: 1rem; }
+.dialogo-exportacion .dialogo-descargas .boton { font-size: 1rem; }

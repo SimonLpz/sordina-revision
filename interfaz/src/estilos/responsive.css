@@ -1,0 +1,113 @@
+/* Límites flexibles: se conservan los tamaños originales cuando hay espacio. */
+.titulo-pestana { max-width: 100%; }
+.columna-texto, .visor, .panel-tarjeta, .limites, .limites > label { min-width: 0; }
+.columna-texto h2::after { max-width: 100%; }
+.visor { overflow-wrap: anywhere; }
+.panel-tarjeta { grid-template-columns: minmax(0, 1fr); }
+.panel-tarjeta input, .panel-tarjeta select { min-width: 0; max-width: 100%; }
+.limites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.acciones-propuesta { flex-wrap: wrap; }
+.boton { max-width: 100%; height: auto; min-height: 50px; }
+.pantalla-central { overflow-y: auto; }
+.formulario-inicio { flex: 1 0 auto; }
+.tarjeta-inicio { height: auto; min-height: 486px; padding-top: min(14vh, 7rem); }
+.logo-sordina { flex-shrink: 0; }
+.dialogo-exportacion { max-width: calc(100% - 2rem); overflow-wrap: anywhere; }
+
+/* Ventanas estrechas de ordenador: conservar los dos visores en paralelo. */
+@media (max-width: 1279px) {
+  .cabecera { padding-inline: clamp(1rem, 3vw, 3rem); gap: .75rem; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .logo-upm { max-width: 100%; padding-left: 0; }
+  .marca { font-size: clamp(1.5rem, 4vw, 3.2rem); }
+  .selector-modo { width: auto; max-width: 100%; font-size: 1rem; }
+  .revision { padding-right: 1rem; padding-bottom: 1rem; row-gap: 1rem; }
+  .revision-cabecera { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr); }
+  .revision-cabecera .titulo-pestana { width: 100%; padding-inline: .5rem; font-size: clamp(1.2rem, 2vw, 1.6rem); }
+  .revision-cabecera .boton { padding-inline: .65rem; font-size: 1rem; }
+  .aviso-seleccion { overflow-wrap: anywhere; }
+  .columna-texto h2 { font-size: 1.15rem; }
+  .visor { padding: 1rem; }
+  .panel-lateral { padding: .65rem; }
+  .panel-tarjeta { padding-inline: .65rem; }
+  .acciones-propuesta { gap: .4rem; }
+}
+
+/* La anchura del panel animado coincide con la primera columna de la cuadrícula. */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  #root { --ancho-panel: calc((100vw - 4rem) * .2727272727); }
+}
+
+/* Entre 851 y 1099 px se usa la cuadrícula interior original, sin alterar sus transiciones. */
+@media (min-width: 851px) and (max-width: 1099px) {
+  .revision { padding-left: 1rem; }
+  .revision-cuerpo { gap: 1rem; }
+  .revision-cuerpo.con-panel { grid-template-columns: minmax(190px, .75fr) repeat(2, minmax(0, 1fr)); }
+  .panel-tarjeta { margin-top: 1rem; }
+}
+
+/* Ventanas con poca altura: reservar espacio para la lectura y los botones. */
+@media (max-height: 760px) {
+  .pantalla-central { gap: .8rem; padding-bottom: 1rem; }
+  .formulario-inicio { gap: 1rem; }
+  .tarjeta-inicio { min-height: 0; padding-block: clamp(1rem, 6vh, 3rem) 1.25rem; gap: 1rem; }
+  .logo-sordina { width: clamp(125px, 17vw, 200px); max-height: 23vh; }
+  .grupo-codigo label { margin-top: .5rem; }
+  .revision { row-gap: .8rem; padding-bottom: .75rem; }
+  .titulo-pestana { padding-block: .55rem .7rem; }
+  .acciones { gap: .5rem; }
+  .revision-libre .navegacion-libre { gap: .4rem; margin-top: .2rem; }
+  .panel-tarjeta { margin-top: 1rem; }
+  .panel-lateral:not(.panel-saliendo) { margin-bottom: 0; }
+}
+
+/* Alturas muy reducidas: la cabecera y su fondo mantienen la misma altura. */
+@media (max-height: 650px) {
+  .cabecera { height: 78px; }
+  .marca { font-size: clamp(1.5rem, 4vw, 3rem); }
+  .boton { min-height: 44px; padding-block: .4rem; }
+  .columna-texto h2 { margin-bottom: .4rem; }
+  .visor { padding-block: .75rem; }
+  .panel-tarjeta { margin-top: .4rem; }
+  .texto-instrucciones { padding: .8rem 1rem; }
+  .dialogo-exportacion { padding: 1rem; }
+}
+@media (min-width: 1100px) and (max-height: 650px) {
+  #root { background-size: var(--ancho-panel) 78px; }
+  #root:has(.revision-cuerpo.con-panel) { background-size: 2rem 78px; animation-name: cabecera-entrada-compacta; }
+  @keyframes cabecera-entrada-compacta { from { background-size: 0 78px; } to { background-size: 2rem 78px; } }
+}
+
+/* Ventanas excepcionalmente estrechas: acceso a los controles mediante scroll de página.
+   No se considera una resolución experimental validada. */
+@media (max-width: 850px) {
+  #root { height: auto; min-height: 100dvh; }
+  .cabecera { height: auto; min-height: 78px; padding: .6rem .75rem; border-radius: 0 0 1.5rem 1.5rem; }
+  .logo-upm { width: min(100%, 90px); }
+  .marca { font-size: clamp(1.2rem, 4vw, 2rem); }
+  .selector-modo { padding: .5rem; font-size: .9rem; }
+  .selector-modo .interruptor { display: none; }
+  .pantalla-central { overflow-y: visible; }
+  .tarjeta-inicio { min-height: 0; padding: 2rem 1.25rem; gap: 1rem; }
+  .formulario-inicio > .boton { margin-top: 0; }
+  .revision { padding: 0 .75rem 1rem; }
+  .revision-cabecera { grid-template-columns: minmax(0, 1fr) auto; }
+  .revision-cabecera .titulo-pestana { grid-column: 1; grid-row: 1; }
+  .revision-cabecera .boton { grid-column: 2; grid-row: 1; }
+  .aviso-seleccion { grid-column: 1 / -1; grid-row: 2; }
+  .revision-cuerpo, .revision-cuerpo.con-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; grid-auto-rows: auto; gap: .75rem; }
+  .panel-lateral:not(.panel-saliendo) { grid-column: 1 / -1; max-height: min(50dvh, 25rem); margin: 0; }
+  .panel-tarjeta { margin-top: .5rem; }
+  .visor { flex: none; height: clamp(14rem, 50dvh, 32rem); padding: .75rem; }
+  .columna-texto h2 { font-size: 1rem; }
+}
+@media (max-width: 480px) {
+  .revision-cuerpo, .revision-cuerpo.con-panel { grid-template-columns: minmax(0, 1fr); }
+  .marca { font-size: 1.2rem; }
+  .selector-modo { font-size: .8rem; }
+  .titulo-pestana { font-size: 1.2rem; }
+}
+
+/* Mantener la preferencia del usuario incluso en la cabecera compacta. */
+@media (prefers-reduced-motion: reduce) {
+  #root:has(.revision-cuerpo.con-panel) { animation: none !important; }
+}

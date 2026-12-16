@@ -129,7 +129,7 @@ export default function Instrucciones({ empezar, volver, cargando, error }: Prop
           Volver
         </button>
 
-        <button
+        <button aria-busy={cargando}
           className="boton"
           onClick={empezar}
           disabled={!leido || cargando}

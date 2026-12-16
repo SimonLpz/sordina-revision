@@ -26,7 +26,6 @@ export default function ModoLibre({ volverEstudio }: Props) {
     const controlador = new AbortController()
     peticion.current = controlador
     setSeleccion(id)
-    setDocumento(null)
     setCargando(true)
     setError('')
     setAviso('')
@@ -35,6 +34,7 @@ export default function ModoLibre({ volverEstudio }: Props) {
       if (!controlador.signal.aborted) setDocumento(datos)
     } catch (e) {
       if (!controlador.signal.aborted) {
+        setDocumento(null)
         setError(e instanceof Error ? e.message : 'No se ha podido cargar el documento.')
       }
     } finally {
@@ -68,7 +68,13 @@ export default function ModoLibre({ volverEstudio }: Props) {
 
   return <>
     <Cabecera modo="libre" bloqueado={!!documento || cargando} cambiarModo={volverEstudio} />
-    {!documento ? (
+    {cargando && documento ? (
+    <main className="pantalla-central">
+      <p className="carga-navegacion" role="status">
+        Cargando documento…
+      </p>
+    </main>
+  ) : !documento ? (
       <main className="pantalla-central pantalla-libre">
       <form className="formulario-inicio" onSubmit={enviar} aria-busy={cargando}>
 
@@ -119,7 +125,7 @@ export default function ModoLibre({ volverEstudio }: Props) {
 
         {error && <p className="mensaje-error" role="alert">{error}</p>}
 
-        <button type="submit" className="boton" disabled={cargando}>
+        <button aria-busy={cargando} type="submit" className="boton" disabled={cargando}>
           {cargando ? 'Cargando…' : 'Abrir documento'}
         </button>
 
