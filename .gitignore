@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datos privados del estudio
+/analisis/datos/*
+!/analisis/datos/.gitkeep
+
+/analisis/resultados/*
+!/analisis/resultados/.gitkeep
+
+sordina_*_metricas.csv
+sordina_*_eventos.jsonl
