@@ -12,12 +12,49 @@ const entidad = (page, id) => original(page).locator(`[data-span-id="${id}"]`).f
 const campo = (page, label) => panel(page).getByLabel(label, { exact: true })
 const TIEMPO = 15000 // requisito provisional; no se cambia el código de producción.
 
+async function leerInstrucciones(page) {
+  const instrucciones = page.getByRole('region', {
+    name: 'Instrucciones del estudio',
+    exact: true
+  })
+
+  const empezar = boton(page, 'Empezar')
+
+  await expect(instrucciones).toBeVisible()
+
+  const distanciaRestante = await instrucciones.evaluate(
+    el => el.scrollHeight - el.clientHeight - el.scrollTop
+  )
+
+  // Si las instrucciones no caben, no se puede continuar todavía.
+  if (distanciaRestante > 2) {
+    await expect(empezar).toBeDisabled()
+  }
+
+  // Reproduce el desplazamiento del usuario.
+  await instrucciones.evaluate(el => {
+    el.scrollTop = el.scrollHeight
+  })
+
+  await expect.poll(() =>
+    instrucciones.evaluate(
+      el => el.scrollHeight - el.clientHeight - el.scrollTop
+    )
+  ).toBeLessThanOrEqual(2)
+
+  await expect(empezar).toBeEnabled()
+  await empezar.click()
+}
+
 async function iniciar(page, codigo) {
   await page.goto('./')
   await page.locator('#codigo').fill(codigo)
   await boton(page, 'Iniciar sesión').click()
+
   await expect(titulo(page)).toHaveText('Instrucciones')
-  await page.getByRole('button', { name: /^(Empezar|Comenzar|Iniciar)( (la )?práctica)?$/i }).click()
+
+  await leerInstrucciones(page)
+
   await expect(titulo(page)).toHaveText('Práctica 1 de 2')
 }
 async function llegarFinal(page) {
@@ -160,4 +197,27 @@ function validarExportados(csv, jsonl, codigo) {
   expect(cursor).toBe(eventos.length)
   return { filas, eventos }
 }
-module.exports = { boton, original, propuesta, aprobar, titulo, selectorModo, panel, entidad, campo, iniciar, llegarFinal, tiempo, completarLectura, empezarEstudio, abrirEntidad, cerrarPanel, seleccionarTexto, anadir, descargar, validarExportados, verificarBloques }
+module.exports = {
+  boton,
+  original,
+  propuesta,
+  aprobar,
+  titulo,
+  selectorModo,
+  panel,
+  entidad,
+  campo,
+  iniciar,
+  leerInstrucciones,
+  llegarFinal,
+  tiempo,
+  completarLectura,
+  empezarEstudio,
+  abrirEntidad,
+  cerrarPanel,
+  seleccionarTexto,
+  anadir,
+  descargar,
+  validarExportados,
+  verificarBloques
+}

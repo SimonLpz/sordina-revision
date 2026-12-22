@@ -153,8 +153,9 @@ test('canarios: sesión completa, todas las acciones, lista blanca y ausencia de
   await expect(page.locator('#codigo')).toHaveValue('')
   // Una segunda sesión en la misma pestaña no debe arrastrar eventos de la anterior.
   await page.locator('#codigo').fill('SDN904')
-  await a.boton(page,'Iniciar sesión').click()
-  await page.getByRole('button',{name:/^(Empezar|Comenzar|Iniciar)( (la )?práctica)?$/i}).click()
+  await a.boton(page, 'Iniciar sesión').click()
+  await expect(a.titulo(page)).toHaveText('Instrucciones')
+  await a.leerInstrucciones(page)
   await expect(a.titulo(page)).toHaveText('Práctica 1 de 2')
   await a.empezarEstudio(page)
   for(let i=1;i<=24;i++) {

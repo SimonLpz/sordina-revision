@@ -17,6 +17,7 @@ module.exports = defineConfig({
     viewport: { width: 1366, height: 768 },
     acceptDownloads: true,
     serviceWorkers: 'block',
+    actionTimeout: 15_000,
     trace: 'off', screenshot: 'off', video: 'off'
   },
   webServer: {
