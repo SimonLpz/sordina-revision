@@ -79,7 +79,7 @@ export function generarExportacion(
       cursor++
     }
 
-    // Reutilizamos las comprobaciones y los cálculos de la fase 5.
+    // Reutilizamos las comprobaciones y los cálculos de métricas.
     // La evaluación final ya se obtuvo al aprobar; no se necesita el texto.
     const calculada = calcularMetricas(registros, codigo, fila.doc, posicion, bloque, fila)
     if (!COLUMNAS_CSV.every(c => calculada[c] === fila[c])) {

@@ -87,7 +87,7 @@ export default function App() {
 
   function iniciarSesion(valor: string) {
     if (modo === 'estudio') {
-      // Conservamos el formato provisional ya utilizado en la fase 5.2.
+      // El código de sesión conserva el formato de exportación.
       if (!/^[A-Za-z0-9]{4,16}$/.test(valor)) {
         window.alert('Introduce un código de sesión válido.')
         return

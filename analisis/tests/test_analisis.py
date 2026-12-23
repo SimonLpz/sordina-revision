@@ -17,7 +17,7 @@ from analizar import ejecutar
 from informe import generar_informe
 
 
-class TestFase10(unittest.TestCase):
+class TestAnalisis(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
         self.base=Path(self.tmp.name)

@@ -88,9 +88,11 @@ def analizar_metricas(sesiones):
         r = resumir(fs)
         delta = b[3]["tasa_omisiones_marcadas_pct"] - b[0]["tasa_omisiones_marcadas_pct"]
         t0, t1 = fs[0]["tiempo_documento_s"], fs[-1]["tiempo_documento_s"]
+        # El validador garantiza inicio, apertura del primer documento y aprobación del último.
+        duracion_estudio = (s.eventos[-1]["t_ms"] - s.eventos[1]["t_ms"]) / 1000
         particip.append({"sesion": s.codigo, **r, "eventos": len(s.eventos),
-                         "duracion_sesion_s": s.total_s, "previa_estudio_s": s.previa_s,
-                         "transiciones_s": max(0.0, s.total_s-s.previa_s-r["tiempo_total_s"]),
+                         "duracion_estudio_s": duracion_estudio, "duracion_sesion_s": s.total_s, "previa_estudio_s": s.previa_s,
+                         "transiciones_s": max(0.0, duracion_estudio-r["tiempo_total_s"]),
                          "tiempo_posicion_1_s": t0, "tiempo_posicion_24_s": t1,
                          "cambio_tiempo_posicion_s": t1-t0, "cambio_tiempo_posicion_pct": porcentaje(t1-t0,t0),
                          "pendiente_tiempo_s_por_posicion": float(np.polyfit(range(1,25), [f["tiempo_documento_s"] for f in fs], 1)[0]),
@@ -100,6 +102,7 @@ def analizar_metricas(sesiones):
         bloques_ind.extend({"sesion": s.codigo, **x} for x in b)
         posiciones_ind.extend({"sesion": s.codigo, **x} for x in p)
     globales.update({"eventos": sum(len(s.eventos) for s in sesiones),
+                     "duracion_estudio_media_s": mean(p["duracion_estudio_s"] for p in particip),
                      "duracion_sesion_media_s": mean(s.total_s for s in sesiones),
                      "previa_estudio_media_s": mean(s.previa_s for s in sesiones),
                      "mejoran": sum(p["evolucion"] == "Mejora" for p in particip),

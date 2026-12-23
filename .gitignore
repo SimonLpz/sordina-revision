@@ -231,3 +231,14 @@ __marimo__/
 
 sordina_*_metricas.csv
 sordina_*_eventos.jsonl
+
+# SORDINA CIERRE
+/analisis/datos/*
+!/analisis/datos/.gitkeep
+/analisis/resultados/*
+!/analisis/resultados/.gitkeep
+sordina_*_metricas*.csv
+sordina_*_eventos*.jsonl
+**/__pycache__/
+*.py[cod]
+/analisis/.venv/

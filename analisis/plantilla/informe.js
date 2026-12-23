@@ -4,6 +4,10 @@ const $=id=>document.getElementById(id);
 const fmt=(x,d=1)=>x==null?"—":Number(x).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct=x=>x==null?"—":fmt(x)+" %";
 const secs=x=>x==null?"—":fmt(x)+" s";
+const duracionEstudio=x=>{
+ const segundos=Math.round(x);
+ return Math.floor(segundos/60)+" min "+String(segundos%60).padStart(2,"0")+" s";
+};
 const entero=x=>fmt(x,0);
 const pval=x=>x==null?"—":x<.0001?"< 0,0001":fmt(x,4);
 const signo=(v,d=1)=>v==null?"—":(v>0?"+":"")+fmt(v,d);
@@ -16,7 +20,7 @@ if(D.demo){$("aviso").hidden=false;$("aviso").textContent="DEMOSTRACIÓN — Est
 function titulo(t,sub){contenido.append(el("h1","",t),el("p","muted",sub));}
 function tarjetas(r,individual=false){
  const datos=[["Omisiones marcadas",pct(r.tasa_omisiones_marcadas_pct)],["Omisiones corregidas al aprobar",pct(r.tasa_omisiones_final_pct)],["Errores corregidos",pct(r.tasa_correccion_pct)],["Tiempo medio por documento",secs(r.tiempo_media_s)],["Propuestas únicas abiertas",pct(r.panel_pct)],["Falsas alarmas",entero(r.falsas_alarmas)]];
- if(individual)datos.push(["Duración hasta última aprobación",fmt(r.duracion_sesion_s/60)+" min"],["Acciones",entero(r.acciones)]);
+ if(individual)datos.push(["Duración del estudio",duracionEstudio(r.duracion_estudio_s)],["Acciones",entero(r.acciones)]);
  else datos.unshift(["Participantes",entero(r.participantes)],["Documentos revisados",entero(r.documentos)]);
  const section=el("div","tarjetas");
  for(const [k,v] of datos){const c=el("div","tarjeta");c.append(el("span","",k),el("strong","",v));section.append(c);}contenido.append(section);
@@ -59,10 +63,10 @@ function tiempo(fs,ind,pref,detalle){
 }
 const colsBloque=[["Bloque","bloque"],["Omisiones plantadas","omisiones_plantadas"],["Marcadas","omisiones_marcadas"],["Tasa marcadas","tasa_omisiones_marcadas_pct",pct],["Tasa final","tasa_omisiones_final_pct",pct],["FP corregidos","tasa_fp_pct",pct],["Límites corregidos","tasa_limites_pct",pct],["Panel","panel_pct",pct],["Tiempo medio","tiempo_media_s",secs],["Falsas alarmas","falsas_alarmas"],["Acciones","acciones"]];
 function general(){
- titulo("Resumen del estudio","Resultados agregados de las sesiones completas y válidas.");
+ titulo("Resumen del estudio","Duración media del estudio por participante: "+duracionEstudio(G.duracion_estudio_media_s)+". Desde la apertura del primer documento hasta la aprobación del último.");
  tarjetas(G);tiempo(M.posiciones,false,"global");
  const p=panel("Comparación del inicio y el final");p.append(el("p","","Mejoran: "+G.mejoran+" · Empeoran: "+G.empeoran+" · Sin cambios: "+G.iguales+" (omisiones marcadas, B4 frente a B1)."));
- tabla(p,M.participantes,[["Participante","sesion"],["B1","omisiones_b1_pct",pct],["B4","omisiones_b4_pct",pct],["Cambio (pp)","cambio_omisiones_pp",v=>signo(v)],["Tiempo medio","tiempo_media_s",secs],["Tiempo 1→24 (%)","cambio_tiempo_posicion_pct",v=>signo(v)+" %"],["Evolución","evolucion"]]);
+ tabla(p,M.participantes,[["Participante","sesion"],["B1","omisiones_b1_pct",pct],["B4","omisiones_b4_pct",pct],["Cambio (pp)","cambio_omisiones_pp",v=>signo(v)],["Duración del estudio","duracion_estudio_s",duracionEstudio],["Media por documento","tiempo_media_s",secs],["Tiempo 1→24 (%)","cambio_tiempo_posicion_pct",v=>signo(v)+" %"],["Evolución","evolucion"]]);
  galeria([["global_omisiones_bloque","Detección por bloque"],["global_correcciones","Correcciones finales"],["global_tiempo_bloque","Tiempo medio por bloque"],["global_acciones","Acciones realizadas"],["global_categorias","Tipos de identificador"],["global_calor","Mapa de calor por posición"],["global_scatter_tiempo","Tiempo y detección"],["global_scatter_panel","Panel y detección"]]);
  const c=panel("Resultados por documento del corpus");
  tabla(c,M.documentos,[["Documento","doc"],["Revisiones","documentos"],["Tiempo medio","tiempo_media_s",secs],["Omisiones marcadas","tasa_omisiones_marcadas_pct",pct],["Corrección final","tasa_correccion_pct",pct],["Panel","panel_pct",pct]]);
@@ -78,7 +82,7 @@ function participante(){
  const x=panel("Detalle de los 24 documentos");tabla(x,fs,[["Posición","posicion"],["Documento","doc"],["Bloque","bloque"],["Tiempo","tiempo_documento_s",secs],["Hasta final","tiempo_hasta_final_s",secs],["Tras final","tiempo_despues_final_s",secs],["Omisiones plantadas","omisiones_plantadas"],["Marcadas","omisiones_marcadas"],["Corregidas al aprobar","omisiones_detectadas"],["FP corregidos","falsos_positivos_rechazados"],["Límites corregidos","limites_incorrectos_corregidos"],["Panel único","spans_abiertos_unicos"],["Falsas alarmas","falsas_alarmas"]]);
 }
 function bloques(){
- titulo("Bloques","Cada bloque es una fase de seis documentos en el orden experimental; no identifica el grupo original del simulador.");
+ titulo("Bloques","Cada bloque agrupa seis documentos consecutivos según el orden de presentación.");
  const p=panel("Indicadores por bloque");tabla(p,M.bloques,colsBloque);
  galeria([["global_omisiones_bloque","Omisiones marcadas"],["global_pareado","Cambio pareado B1–B4"],["global_tiempo_bloque","Tiempo medio"],["global_cajas_tiempo","Distribución del tiempo"],["global_panel_bloque","Apertura del panel"]]);
  const q=panel("Participante y bloque");tabla(q,M.bloques_individuales,[["Participante","sesion"],...colsBloque]);
